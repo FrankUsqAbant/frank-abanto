@@ -14,6 +14,8 @@ const casos = [
 const pruebas = [['Panadería Luna', 'web'], ['Hostal Sol', 'asistente'], ['Pollería El Rey', 'auto']];
 for (const [nombre, opts] of casos) {
   const ctx = await browser.newContext(opts);
+  const sofiaUrl = fs.existsSync('.github/sofia-url.txt') ? fs.readFileSync('.github/sofia-url.txt', 'utf8').trim() : '';
+  await ctx.addInitScript((u) => { try { localStorage.setItem('sofia-prueba', '1'); if (u) localStorage.setItem('sofia-url', u); } catch (e) {} }, sofiaUrl);
   const page = await ctx.newPage();
   const errores = [];
   page.on('console', (m) => m.type() === 'error' && errores.push(m.text()));
@@ -51,6 +53,8 @@ for (const [nombre, opts] of casos) {
   if (await pill.count()) { await page.evaluate(() => window.scrollTo(0, 0)); await page.locator('[data-recep]:visible').first().click(); await page.waitForTimeout(1500);
     const st = await page.evaluate(() => ({ abierta: !document.getElementById('recep').hidden, foco: document.activeElement.id, saludo: document.querySelector('#msjs .burbuja')?.textContent }));
     log(`${nombre} · Escríbeme: ${JSON.stringify(st)}`);
+    const ultima = await page.evaluate(() => [...document.querySelectorAll('#msjs .burbuja')].map((b) => b.textContent).pop());
+    log(`${nombre} · memoria al volver: ${/hola de nuevo/i.test(ultima || '') ? 'SÍ recuerda' : 'NO recuerda'} · ${(ultima || '').slice(0, 70)}`);
     await page.screenshot({ path: `out/p-${nombre}-8-escribeme.png` }); }
   // teclado
   await page.goto(URL, { waitUntil: 'networkidle' });
@@ -62,3 +66,15 @@ for (const [nombre, opts] of casos) {
 }
 await browser.close();
 fs.writeFileSync('out/probador.txt', rep.join('\n'));
+
+// formulario de respaldo: si Sofía no responde, aparece el formulario
+{
+  const b2 = await chromium.launch(); const ctx = await b2.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await ctx.addInitScript(() => { try { localStorage.setItem('sofia-prueba', '1'); localStorage.setItem('sofia-url', 'https://no-existe.invalid'); } catch (e) {} });
+  const p = await ctx.newPage(); await p.goto(URL, { waitUntil: 'networkidle' }); await p.waitForTimeout(2500);
+  await p.locator('[data-recep]:visible').first().click(); await p.waitForTimeout(1200);
+  await p.fill('#txt', 'Hola'); await p.click('#enviar'); await p.waitForTimeout(2500);
+  fs.appendFileSync('out/probador.txt', `\nrespaldo: formulario ${(await p.locator('#formRespaldo').count()) ? 'APARECE' : 'NO aparece'}\n`);
+  await p.locator('#recep').scrollIntoViewIfNeeded(); await p.screenshot({ path: 'out/p-respaldo.png' });
+  await b2.close();
+}
