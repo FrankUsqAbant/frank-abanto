@@ -3,7 +3,13 @@
   "main": "src/index.js",
   "compatibility_date": "2026-11-01",
   "ai": { "binding": "AI" },
-  "vars": { "NOTION_PAGINA": "42203e949ef4810e9407cd3aa89e82ba" },
+  "vars": {
+    "NOTION_PAGINA": "42203e949ef4810e9407cd3aa89e82ba",
+    "MODELO": "deepseek/deepseek-v4-flash"
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "sofia", "database_id": "95c716a6-d884-4657-a47b-cba929f1f5a1" }
+  ],
   "ratelimits": [
     { "name": "LIMITE", "namespace_id": "4207", "simple": { "limit": 12, "period": 60 } }
   ],
