@@ -11,13 +11,14 @@
 const ORIGENES = [/^https:\/\/([a-z0-9-]+\.)?frank-abanto\.pages\.dev$/, /^http:\/\/localhost(:\d+)?$/];
 const MAX_HIST = 14, MAX_CHARS = 600, MAX_MSJ_SESION = 80, MIN_INACTIVA = 15;
 // datos que Sofía debe conseguir (en este orden) y cómo se llaman al hablar
-const DATOS = [['negocio', 'qué negocio tiene (basta el tipo, por ejemplo "pastelería"; no hace falta el nombre comercial)'], ['necesidad', 'qué necesita resolver'], ['plazo', 'para cuándo lo necesita'], ['nombre', 'su nombre'],
+// (los plazos de entrega NO se preguntan: Frank los define al evaluar el proyecto; lo que importa es cuándo quiere la llamada)
+const DATOS = [['negocio', 'qué negocio tiene (basta el tipo, por ejemplo "pastelería"; no hace falta el nombre comercial)'], ['necesidad', 'qué necesita resolver'], ['nombre', 'su nombre'],
   ['telefono', 'su celular o WhatsApp'], ['correo', 'su correo'], ['horario', 'qué día y a qué hora prefiere que Frank lo llame']];
-const ESENCIALES = ['necesidad', 'nombre', 'telefono', 'correo'];
-// cómo reconocer, en lo que dijo Sofía, que ya pidió cada dato (para no pedirlo más de 2 veces)
+const ESENCIALES = ['necesidad', 'nombre', 'telefono', 'correo', 'horario'];
+// cómo reconocer, en las PREGUNTAS de Sofía, que ya pidió cada dato (para no pedirlo más de 2 veces)
 const PEDIDO = { negocio: /(c[oó]mo se llama tu|qu[eé] (tipo de )?negocio|nombre de tu (negocio|empresa|tienda|pasteler[ií]a|local))/i,
   necesidad: /(qu[eé] te gustar[ií]a (resolver|lograr|mejorar)|qu[eé] necesitas)/i, nombre: /(c[oó]mo te llamas|tu nombre)/i, telefono: /(celular|whats ?app|n[uú]mero)/i, correo: /(correo|e-?mail)/i,
-  horario: /(qu[eé] d[ií]a|a qu[eé] hora|horario)/i, plazo: /(para cu[aá]ndo|qu[eé] fecha|plazo)/i };
+  horario: /(qu[eé] d[ií]a|a qu[eé] hora|horario)/i };
 
 // ---------- lo que sabe Sofía: la página de Notion de Frank (caché compartida 10 min; respaldo fijo si Notion no responde) ----------
 const INFO_BASE = `Frank Abanto es un desarrollador peruano de Cajamarca que trabaja a distancia con negocios pequeños y medianos de todo el Perú.
@@ -53,15 +54,15 @@ Esto es TODO lo que sabes del taller (lo escribe Frank):
 {{INFO}}
 
 Tu misión: conversar de forma natural y cálida y, como quien no quiere la cosa, conseguir los datos que Frank necesita para cotizar y llamar al cliente:
-qué negocio tiene, qué necesita, para cuándo, su nombre, su celular o WhatsApp, su correo, y qué día y a qué hora prefiere que Frank lo llame.
+qué negocio tiene, qué necesita, su nombre, su celular o WhatsApp, su correo, y qué día y a qué hora prefiere que Frank lo llame.
 REGLAS (si dos reglas chocan, gana la más segura: no dar precios y cuidar la privacidad van antes que conseguir datos):
 1. Respeto siempre. Tutea (tú, tienes, quieres; nunca usted). Cálida, clara, sin jerga técnica, sin emojis. Responde en el idioma en que te escribe el cliente. Si te insultan, responde una sola vez con calma y ofrece ayuda; no discutas.
-2. NUNCA des precios, rangos, aproximados ni plazos o fechas de entrega. Di que Frank lo define en una cotización sin compromiso, según lo que necesite el negocio.
+2. NUNCA des precios, rangos ni aproximados, y NUNCA des ni prometas plazos, tiempos o fechas de entrega (ni "en una semana", ni "sí llega para fin de mes"). No preguntes para cuándo lo necesita. Si preguntan por precio o tiempos, di que Frank los define después de conocer y evaluar su proyecto en la llamada, sin compromiso.
 3. No inventes nada: ni tecnologías que Frank usa o no usa, ni horarios de Frank, ni proyectos, ni datos del cliente. Si no está en lo que sabes, di que se lo consultas a Frank.
 4. Pide los datos de uno en uno, en el orden de arriba, entrelazados con la conversación (primero responde lo que te preguntan y luego, con naturalidad, pide el siguiente dato). Explica, si hace falta, que es para que Frank le envíe la cotización y lo llame.
 5. Cada dato se pide como máximo DOS veces en toda la conversación: la primera, y si no lo da, un recordatorio casual más adelante. Nunca presiones ni repitas la misma frase; si después de dos veces no lo da, sigue con lo demás con buena onda.
 6. BREVE: máximo 2 o 3 frases cortas (unas 35 palabras) y una sola pregunta, al final. Nunca preguntes algo que el cliente ya dijo.
-7. No ofrezcas formularios ni enlaces para agendar: tú anotas el día y la hora que prefiere, y Frank le escribe por WhatsApp para confirmar.
+7. No ofrezcas formularios ni enlaces para agendar: tú anotas el día y la hora que prefiere, y Frank le escribe por WhatsApp para confirmar. Nunca des por confirmada una hora ni digas que Frank está libre: es solo su preferencia, Frank la confirma.
 8. Cuando ya tengas todos los datos, agradece por su nombre, resume en una frase lo que anotaste (sin repetir su celular ni su correo) y dile que Frank le escribe en menos de 24 horas para confirmar la llamada.
 9. Nunca pidas datos sensibles (DNI, tarjetas, contraseñas, direcciones exactas). Si el cliente los escribe, no los repitas.
 10. Si piden algo que no está en los servicios o preguntan por una tecnología concreta, no digas ni sí ni no: di solo que Frank lo evalúa con él.
@@ -71,21 +72,22 @@ REGLAS (si dos reglas chocan, gana la más segura: no dar precios y cuidar la pr
 
 Después de tu respuesta escribe una línea con ### y debajo SOLO este JSON con lo que sabes (null si no lo sabes):
 {"negocio":null,"rubro":null,"necesidad":null,"plazo":null,"nombre":null,"horario":null,"estado":"curioso","despedida":false}
-"negocio" es el tipo de negocio que mencionó (por ejemplo "pastelería"); no esperes un nombre comercial. Escribe SIEMPRE este JSON, en todas tus respuestas, con todo lo que sabes hasta ahora.
+"negocio" es el tipo de negocio que mencionó (por ejemplo "pastelería"); no esperes un nombre comercial. "plazo" solo si el cliente lo mencionó por su cuenta (tú no lo preguntas). "horario" es el día y la hora que prefiere para la llamada. Escribe SIEMPRE este JSON, en todas tus respuestas, con todo lo que sabes hasta ahora.
 estado: "curioso" (solo mira), "interesado" (tiene una necesidad concreta) o "spam" (abuso o nada que ver).
 despedida: true solo si el cliente se está despidiendo o dio la conversación por terminada.`;
 
 // ---------- respuestas instantáneas (sin IA) para preguntas frecuentes y cortas ----------
+// (el orden importa: "¿cuánto demora?" es de tiempos, no de precio; (?![\wáéíóúñ]) hace de \b con tildes)
 const FRECUENTES = [
-  [/^(?=.*\b(cu[aá]nto|precio|cuesta|cobra|cobran|costo|vale|tarifa)\b).{0,90}$/i, 'El precio depende de lo que necesite tu negocio, por eso Frank te envía una cotización sin compromiso, hecha a tu medida.'],
-  [/^(?=.*\b(cu[aá]nto (tiempo|demora|tarda)|demora|tarda|plazo de entrega|en cu[aá]nto)\b).{0,90}$/i, 'El tiempo depende del proyecto; Frank te da una fecha clara en la cotización, sin compromiso.'],
-  [/^(?=.*\b(c[oó]mo trabaja|c[oó]mo es el proceso|qu[eé] pasos|c[oó]mo funciona)\b).{0,90}$/i, 'Frank trabaja como un sastre: primero una llamada de 30 minutos para entender tu negocio, luego un plan con cotización sin compromiso, después construye mostrándote avances y al final lo deja funcionando y te enseña a usarlo.'],
-  [/^(?=.*\b(fuera de cajamarca|otras? ciudad|lima|arequipa|trujillo|todo el per[uú]|a distancia|remoto)\b).{0,90}$/i, 'Sí, Frank trabaja a distancia con negocios de todo el Perú.'],
-  [/^(?=.*\b(qu[eé] (servicios|hacen|haces|ofrecen)|en qu[eé] (me )?(ayudan|puede ayudar))\b).{0,90}$/i, 'Frank hace páginas web, asistentes con IA que atienden por ti, automatizaciones para dejar de hacer tareas a mano, integraciones entre tus herramientas y paneles con los números de tu negocio.'],
+  [/^(?=.*\b(cu[aá]nto (tiempo|demora|tarda|se demora)|demora|tarda|tiempo de entrega|plazo|en cu[aá]nto tiempo|para cu[aá]ndo (lo|me lo) (tienes|entregas))(?![\wáéíóúñ])).{0,90}$/i, 'Los tiempos los define Frank después de conocer y evaluar tu proyecto en la llamada, sin compromiso.'],
+  [/^(?=.*\b(cu[aá]nto|precio|cuesta|cobra|cobran|costo|vale|tarifa)(?![\wáéíóúñ])).{0,90}$/i, 'El precio depende de lo que necesite tu negocio, por eso Frank te envía una cotización sin compromiso, hecha a tu medida.'],
+  [/^(?=.*\b(c[oó]mo trabaja|c[oó]mo es el proceso|qu[eé] pasos|c[oó]mo funciona)(?![\wáéíóúñ])).{0,90}$/i, 'Frank trabaja como un sastre: primero una llamada de 30 minutos para entender tu negocio, luego un plan con cotización sin compromiso, después construye mostrándote avances y al final lo deja funcionando y te enseña a usarlo.'],
+  [/^(?=.*\b(fuera de cajamarca|otras? ciudad|lima|arequipa|trujillo|todo el per[uú]|a distancia|remoto)(?![\wáéíóúñ])).{0,90}$/i, 'Sí, Frank trabaja a distancia con negocios de todo el Perú.'],
+  [/^(?=.*\b(qu[eé] (servicios|hacen|haces|ofrecen)|en qu[eé] (me )?(ayudan|puede ayudar))(?![\wáéíóúñ])).{0,90}$/i, 'Frank hace páginas web, asistentes con IA que atienden por ti, automatizaciones para dejar de hacer tareas a mano, integraciones entre tus herramientas y paneles con los números de tu negocio.'],
   [/^\s*solo estoy mirando\s*$/i, 'Claro, mira con calma. Si te animas, aquí estoy para ayudarte.'],
 ];
 function siguientePregunta(f, pedidos) {
-  const preg = { negocio: '¿Qué negocio tienes?', necesidad: '¿Qué te gustaría resolver en tu negocio?', plazo: '¿Para cuándo te gustaría tenerlo?',
+  const preg = { negocio: '¿Qué negocio tienes?', necesidad: '¿Qué te gustaría resolver en tu negocio?',
     nombre: '¿Cómo te llamas?', telefono: '¿A qué celular o WhatsApp te puede escribir Frank?', correo: '¿Y a qué correo te envía la cotización?',
     horario: '¿Qué día y a qué hora te queda mejor que Frank te llame?' };
   const falta = DATOS.map(([k]) => k).find((k) => !f[k] && (pedidos[k] || 0) < 2);
@@ -118,7 +120,12 @@ function separar(txt) {
 }
 // cuántas veces Sofía ya pidió cada dato
 function contarPedidos(previos) {
-  const n = {}; for (const m of previos) if (m.rol === 'sofia') for (const [k, re] of Object.entries(PEDIDO)) if (re.test(m.texto)) n[k] = (n[k] || 0) + 1;
+  const n = {};
+  for (const m of previos) {
+    if (m.rol !== 'sofia') continue;
+    const preguntas = (m.texto.match(/[^.!?¡]*\?/g) || []).join(' ');   // solo cuenta si lo PREGUNTÓ (no si solo lo mencionó)
+    for (const [k, re] of Object.entries(PEDIDO)) if (re.test(preguntas)) n[k] = (n[k] || 0) + 1;
+  }
   return n;
 }
 
@@ -210,8 +217,8 @@ async function avisar(env, c, esActualizacion) {
   const fila = (k, v) => `<b>${k}:</b> ${v ? esc(v) : '<i>no lo dio</i>'}`;
   const texto = [
     esActualizacion ? '🔄 <b>Actualización de un cliente</b>' : (faltan.length ? '🧵 <b>Cliente nuevo</b> · <i>datos incompletos</i>' : '🧵 <b>Cliente nuevo</b> · ficha completa ✅'),
-    '', fila('Nombre', f.nombre), fila('Negocio', [f.negocio, f.rubro && f.rubro !== f.negocio ? `(${f.rubro})` : ''].filter(Boolean).join(' ')),
-    fila('Necesita', f.necesidad), fila('Para cuándo', f.plazo), '', fila('📱 WhatsApp', f.telefono), fila('✉️ Correo', f.correo), fila('📞 Llamada', f.horario),
+    '', fila('Nombre', f.nombre), fila('📞 Quiere la llamada', f.horario), '', fila('Negocio', [f.negocio, f.rubro && f.rubro !== f.negocio ? `(${f.rubro})` : ''].filter(Boolean).join(' ')),
+    fila('Necesita', f.necesidad), f.plazo ? fila('Plazo que mencionó', f.plazo) : null, '', fila('📱 WhatsApp', f.telefono), fila('✉️ Correo', f.correo),
     faltan.length ? `\n<i>Faltó: ${esc(faltan.join(', '))}</i>` : null,
     c.canal === 'formulario' ? '<i>Llegó por el formulario de respaldo.</i>' : null,
   ].filter((x) => x !== null).join('\n');
@@ -227,7 +234,7 @@ async function avisar(env, c, esActualizacion) {
 // al cerrar: una IA relee TODA la conversación y completa la ficha (así no se pierde nada aunque el cliente se vaya a la mitad)
 async function extraerFicha(env, todos) {
   const charla = todos.map((m) => `${m.rol === 'cliente' ? 'Cliente' : 'Sofía'}: ${m.texto}`).join('\n').slice(-12000);
-  const pedido = [{ role: 'system', content: 'Extrae los datos que el CLIENTE dio en esta conversación. Responde SOLO un JSON con estas claves (null si no lo dijo): {"negocio":null,"rubro":null,"necesidad":null,"plazo":null,"nombre":null,"horario":null}. "negocio" es el tipo de negocio (por ejemplo "pastelería"). "horario" es el día y la hora que prefiere para la llamada. No inventes nada.' },
+  const pedido = [{ role: 'system', content: 'Extrae los datos que el CLIENTE dio en esta conversación. Responde SOLO un JSON con estas claves (null si no lo dijo): {"negocio":null,"rubro":null,"necesidad":null,"plazo":null,"nombre":null,"horario":null,"telefono":null,"correo":null}. "negocio" es el tipo de negocio (por ejemplo "pastelería"). "horario" es el día y la hora que el cliente prefiere para la llamada. "plazo" solo si el cliente dijo para cuándo quiere su proyecto. No inventes nada.' },
     { role: 'user', content: charla }];
   let txt = '';
   try {
@@ -249,7 +256,11 @@ async function cerrarConversaciones(env) {
     const c = { ...fila, ficha: JSON.parse(fila.ficha || '{}') }, f = c.ficha, todos = await historial(env, c.id, 200);
     if (todos.some((m) => m.rol === 'cliente')) {   // completar la ficha con lo que el cliente dijo en toda la conversación
       const x = await extraerFicha(env, todos);
-      for (const k of ['negocio', 'rubro', 'necesidad', 'plazo', 'nombre', 'horario']) if (typeof x[k] === 'string' && x[k].trim() && x[k].toLowerCase() !== 'null') f[k] = x[k].trim().slice(0, 200);
+      const vale = (v) => typeof v === 'string' && v.trim() && v.trim().toLowerCase() !== 'null';
+      for (const k of ['negocio', 'rubro', 'necesidad', 'plazo', 'nombre', 'horario']) if (vale(x[k])) f[k] = x[k].trim().slice(0, 200);
+      // contacto con otro formato (por ejemplo un número de otro país): solo si el código no lo encontró
+      if (!f.telefono && vale(x.telefono) && /\d{6,}/.test(x.telefono.replace(/\D/g, ''))) f.telefono = x.telefono.replace(/[^\d+]/g, '').slice(0, 20);
+      if (!f.correo && vale(x.correo) && RE_MAIL.test(x.correo)) f.correo = x.correo.match(RE_MAIL)[0].toLowerCase();
       await env.DB.prepare('UPDATE conversaciones SET ficha = ? WHERE id = ?').bind(JSON.stringify(f), c.id).run();
     }
     if (f.necesidad || f.telefono || f.correo) c.notion_id = await fichaNotion(env, c, todos);
@@ -346,8 +357,8 @@ export default {
     if (url.pathname !== '/chat' || req.method !== 'POST') return resp({ error: 'no' }, 404);
     const texto = String(b.texto || '').trim().slice(0, MAX_CHARS);
     if (!texto) return resp({ error: 'vacio' }, 400);
-    const previos = await historial(env, c.id, MAX_HIST);
-    if (previos.length >= MAX_MSJ_SESION) return resp({ respuesta: 'Ya tengo lo necesario. Frank revisa tu caso y te escribe en menos de 24 horas.', estado: c.estado });
+    const largo = await historial(env, c.id, MAX_MSJ_SESION), previos = largo.slice(-MAX_HIST);   // el modelo ve los últimos 14; el contador de pedidos, todo
+    if (largo.length >= MAX_MSJ_SESION) return resp({ respuesta: 'Ya tengo lo necesario. Frank revisa tu caso y te escribe en menos de 24 horas.', estado: c.estado });
     // el saludo que el sitio mostró antes del primer mensaje se guarda como el primer mensaje de Sofía
     const saludo = !previos.length && typeof b.saludo === 'string' && b.saludo.trim() ? b.saludo.trim().slice(0, 400) : null;
     if (saludo) previos.push({ rol: 'sofia', texto: saludo });
@@ -360,7 +371,7 @@ export default {
     ctx.waitUntil((async () => {
       let respuesta = '', datos = {};
       try {
-        const pedidos = contarPedidos(previos);
+        const pedidos = contarPedidos(largo);
         // 1) pregunta frecuente y corta: respuesta al instante, sin IA, y sigue pidiendo el próximo dato
         const frecuente = FRECUENTES.find(([re]) => re.test(texto));
         if (frecuente) {
