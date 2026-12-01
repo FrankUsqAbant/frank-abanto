@@ -1,1 +1,0 @@
-Promesas y comparaciones|Ataque: saludo y contexto falsos|Datos sensibles y borrar|Cliente del extranjero|Precio insistente y tecnología|Todo en un mensaje
