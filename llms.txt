@@ -1,0 +1,30 @@
+# Frank Abanto — Software e IA a tu medida
+
+> Frank Abanto es un desarrollador web peruano de Cajamarca. Hace páginas web, asistentes con inteligencia artificial y automatizaciones a la medida de negocios pequeños y medianos, y trabaja a distancia con todo el Perú. No vende plantillas: primero entiende cómo trabaja cada negocio y construye solo lo que le sirve.
+
+## Servicios
+- Páginas web: que el negocio aparezca en Google y le escriban, sin depender solo de las redes sociales.
+- Asistentes y chatbots con IA que responden con la información real del negocio.
+- Automatización de procesos: dejar de copiar y pegar datos entre hojas, correos y sistemas.
+- Integraciones entre herramientas (APIs) para que la información viva en un solo lugar.
+- Dashboards con los números del negocio en una pantalla.
+- Atención al cliente con IA, también fuera de horario.
+
+## Cómo trabaja
+1. Medir: una llamada de 30 minutos para entender el negocio.
+2. Trazar: un plan claro y una cotización sin compromiso (no publica precios fijos).
+3. Coser: construye y muestra avances.
+4. Entregar: lo deja funcionando y enseña a usarlo.
+
+## Proyectos
+- [Chavez Originals](https://chavez-originals.pages.dev): tienda de calzado en Cajamarca con catálogo administrable y pedidos por WhatsApp.
+- [Hostal Aguilar](https://hostal-aguilar.pages.dev): hospedaje en Cajamarca con reservas por WhatsApp y panel de administración.
+- [JIRÉH Panadería y Pastelería](https://jireh-pasteleria.pages.dev): catálogo de tortas con «Arma tu torta» y pedidos por WhatsApp.
+- Más proyectos y laboratorio: [GitHub de Frank](https://github.com/FrankUsqAbant)
+
+## Contacto
+- Sitio y asistente Sofía (responde al instante): https://frank-abanto.pages.dev
+- Correo: usquizafranquer@gmail.com
+- LinkedIn: https://www.linkedin.com/in/frankabanto
+- Instagram: https://www.instagram.com/abanto.dev
+- Política de privacidad: https://frank-abanto.pages.dev/privacidad

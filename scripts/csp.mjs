@@ -16,11 +16,11 @@ for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.html'))) {
 const SOFIA = 'https://recepcionista-frank.usquizafranquer.workers.dev', TURNSTILE = 'https://challenges.cloudflare.com';
 const csp = [
   "default-src 'self'",
-  `script-src 'self' ${[...huellas].join(' ')} ${TURNSTILE}`,
+  `script-src 'self' ${[...huellas].join(' ')} ${TURNSTILE} https://static.cloudflareinsights.com`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https://opengraph.githubassets.com",
   "font-src 'self'",
-  `connect-src 'self' ${SOFIA} https://api.github.com`,
+  `connect-src 'self' ${SOFIA} https://api.github.com https://cloudflareinsights.com`,
   `frame-src ${TURNSTILE}`,
   "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'self'", 'upgrade-insecure-requests',
 ].join('; ');

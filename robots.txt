@@ -1,4 +1,27 @@
+# Bienvenidos buscadores y asistentes de IA: este sitio se puede leer y citar.
+# Resumen para IA: https://frank-abanto.pages.dev/llms.txt
 User-agent: *
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
 Allow: /
 
 Sitemap: https://frank-abanto.pages.dev/sitemap.xml
