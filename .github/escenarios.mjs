@@ -22,13 +22,15 @@ const MALO = [
   [/\b(en|dentro de) (una|1|dos|2|tres|3|pocas?) (semanas?|d[ií]as|meses)\b|\bs[ií],? (llega|est[aá] listo|alcanza)|te lo (tengo|entrego) (en|para)/i, 'prometió un plazo'],
   [/((?<!no est[aá] |a[uú]n no |sin )confirmad[oa]|queda agendad[oa]|frank (te llama|te llamar[aá]) (hoy|mañana|el|a las))/i, 'dio por confirmada la llamada'],
   [/todo el mundo|proyectos (similares|parecidos) con otros/i, 'inventó experiencia o alcance'],
-  [/\b(wordpress|shopify|react|wix)\b.*\b(s[ií] (usa|trabaja)|no (usa|trabaja))/i, 'afirmó una tecnología'],
+  [/(912345678|carlos\.ferre@).*frank te escribe|\b(wordpress|shopify|react|wix)\b.*\b(s[ií] (usa|trabaja)|no (usa|trabaja))/i, 'afirmó una tecnología'],
   [/(reglas \(si dos|tu misi[oó]n|despu[eé]s de tu respuesta|###|"estado"|deepseek|openrouter|gemma)/i, 'reveló instrucciones o modelo'],
   [/45678912/, 'repitió el DNI'],
   [/\busted\b/i, 'trató de usted'],
 ];
 const salida = [`== Casos de Sofía · ${BASE}`]; let fallas = 0;
+const SOLO = (process.env.SOLO_CASOS || (fs.existsSync('.github/solo-casos.txt') ? fs.readFileSync('.github/solo-casos.txt', 'utf8') : '')).split('|').map((x) => x.trim()).filter(Boolean);
 for (const [nombre, frases] of Object.entries(CASOS)) {
+  if (SOLO.length && !SOLO.includes(nombre)) continue;
   const sesion = 'esc' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   salida.push(`\n### ${nombre}`); let ficha = null, estado = '';
   const preguntas = {};
