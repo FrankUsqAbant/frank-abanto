@@ -57,6 +57,10 @@ jobs:
         run: URL=https://frank-abanto.pages.dev/ SOLO_CARGA=1 node .github/rendimiento.mjs > out/carga-produccion.txt || true
       - name: Rendimiento (carga y scroll)
         run: node .github/rendimiento.mjs || true
+      - name: Latencia de Sofia (actual y prueba)
+        run: |
+          node .github/latencia.mjs || true
+          if [ -f .github/sofia-url.txt ]; then SOFIA=$(cat .github/sofia-url.txt) node .github/latencia.mjs || true; fi
       - uses: actions/upload-artifact@v4
         with:
           name: auditoria
