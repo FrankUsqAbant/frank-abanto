@@ -53,6 +53,8 @@ jobs:
         run: node .github/extra.mjs
       - name: Filtro antibots
         run: node .github/turnstile.mjs || true
+      - name: Carga del sitio en vivo (para comparar)
+        run: URL=https://frank-abanto.pages.dev/ SOLO_CARGA=1 node .github/rendimiento.mjs > out/carga-produccion.txt || true
       - name: Rendimiento (carga y scroll)
         run: node .github/rendimiento.mjs || true
       - uses: actions/upload-artifact@v4
