@@ -12,7 +12,7 @@ for (const [nombre, opts] of [['escritorio', { viewport: { width: 1366, height: 
   let token = '';
   for (let i = 0; i < 20 && !token; i++) { await p.waitForTimeout(1000); token = await p.evaluate(() => document.querySelector('#tsCaja input[name="cf-turnstile-response"]')?.value || ''); }
   const visible = await p.evaluate(() => { const c = document.getElementById('tsCaja'); return c ? Math.round(c.getBoundingClientRect().height) : -1; });
-  const iframe = await p.locator('#tsCaja iframe').count();
+  const iframe = visible > 20 ? 1 : 0;   // Cloudflare dibuja el filtro en una zona cerrada: se mide la altura de su caja
   lineas.push(`${nombre}: filtro ${iframe ? 'cargó sin error' : 'NO cargó'}${token ? ' · pase automático' : ' · a robots de prueba les pide la casilla (normal)'}${err.length ? ' · ERRORES ' + err.join(' | ') : ''}`);
   await p.locator('#recep').scrollIntoViewIfNeeded(); await p.screenshot({ path: `out/turnstile-${nombre}.png` });
   await ctx.close();
