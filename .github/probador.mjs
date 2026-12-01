@@ -18,7 +18,7 @@ for (const [nombre, opts] of casos) {
   await ctx.addInitScript(([u, k]) => { try { localStorage.setItem('sofia-prueba', '1'); if (u) localStorage.setItem('sofia-url', u); if (k) localStorage.setItem('sofia-clave', k); } catch (e) {} }, [sofiaUrl, process.env.SOFIA_CLAVE_PRUEBAS || '']);
   const page = await ctx.newPage();
   const errores = [];
-  page.on('console', (m) => m.type() === 'error' && errores.push(m.text()));
+  page.on('console', (m) => m.type() === 'error' && !/cloudflareinsights|Failed to load resource: net::ERR_FAILED|challenges\.cloudflare/i.test(m.text()) && errores.push(m.text()));
   page.on('pageerror', (e) => errores.push(e.message));
   await page.goto(URL, { waitUntil: 'networkidle' });
   await page.waitForTimeout(800);

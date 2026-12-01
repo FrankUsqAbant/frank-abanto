@@ -30,7 +30,7 @@ async function medir(nombre, css, opts, cpu) {
   });
   await ctx.close(); return r;
 }
-for (const [disp, opts, cpu] of [['móvil (CPU x4)', { ...devices['iPhone 13'] }, 4], ['escritorio', { viewport: { width: 1440, height: 900 } }, 0]]) {
+for (const [disp, opts, cpu] of process.env.SOLO_CARGA ? [] : [['móvil (CPU x4)', { ...devices['iPhone 13'] }, 4], ['escritorio', { viewport: { width: 1440, height: 900 } }, 0]]) {
   log(`== SCROLL · ${disp} · cuadros por segundo · % de cuadros lentos (>33 ms) · p95 · peor`);
   for (const [n, css] of Object.entries(VARIANTES)) { const r = await medir(n, css, opts, cpu); log(`  ${n.padEnd(26)} ${String(r.fps).padStart(3)} fps · ${String(r.lentos).padStart(3)}% lentos · p95 ${r.p95} ms · peor ${r.peor} ms`); }
 }

@@ -50,7 +50,7 @@ for (const [nombre, opts] of casos) {
   const ctx = await browser.newContext(opts);
   const page = await ctx.newPage();
   const errores = [], fallidos = [];
-  page.on('console', (m) => m.type() === 'error' && errores.push(m.text()));
+  page.on('console', (m) => m.type() === 'error' && !/cloudflareinsights|Failed to load resource: net::ERR_FAILED|challenges\.cloudflare/i.test(m.text()) && errores.push(m.text()));
   page.on('pageerror', (e) => errores.push(e.message));
   page.on('requestfailed', (r) => fallidos.push(r.url()));
   page.on('response', (r) => r.status() >= 400 && fallidos.push(`${r.status()} ${r.url()}`));

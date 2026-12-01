@@ -2,6 +2,7 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 const URL = (process.env.URL || 'https://frank-abanto.pages.dev/').replace(/\/?$/, '/');
+if (!/^https:\/\/frank-abanto\.pages\.dev\//.test(URL)) { fs.writeFileSync('out/turnstile.txt', 'filtro antibots: solo se prueba en el dominio real (en enlaces de prueba Cloudflare lo rechaza a propósito)'); process.exit(0); }
 const nav = await chromium.launch(); const lineas = [];
 for (const [nombre, opts] of [['escritorio', { viewport: { width: 1366, height: 800 } }], ['movil', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }]]) {
   const ctx = await nav.newContext(opts); const p = await ctx.newPage(); const err = [];
