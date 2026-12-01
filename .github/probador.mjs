@@ -15,7 +15,7 @@ const pruebas = [['Panadería Luna', 'web'], ['Hostal Sol', 'asistente'], ['Poll
 for (const [nombre, opts] of casos) {
   const ctx = await browser.newContext(opts);
   const sofiaUrl = fs.existsSync('.github/sofia-url.txt') ? fs.readFileSync('.github/sofia-url.txt', 'utf8').trim() : '';
-  await ctx.addInitScript((u) => { try { localStorage.setItem('sofia-prueba', '1'); if (u) localStorage.setItem('sofia-url', u); } catch (e) {} }, sofiaUrl);
+  await ctx.addInitScript(([u, k]) => { try { localStorage.setItem('sofia-prueba', '1'); if (u) localStorage.setItem('sofia-url', u); if (k) localStorage.setItem('sofia-clave', k); } catch (e) {} }, [sofiaUrl, process.env.SOFIA_CLAVE_PRUEBAS || '']);
   const page = await ctx.newPage();
   const errores = [];
   page.on('console', (m) => m.type() === 'error' && errores.push(m.text()));
