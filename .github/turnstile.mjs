@@ -1,0 +1,19 @@
+// ¿El filtro antibots (Turnstile) entrega su pase en un navegador real? Sitio publicado, sin marca de prueba.
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+const URL = 'https://frank-abanto.pages.dev/';
+const nav = await chromium.launch(); const lineas = [];
+for (const [nombre, opts] of [['escritorio', { viewport: { width: 1366, height: 800 } }], ['movil', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }]]) {
+  const ctx = await nav.newContext(opts); const p = await ctx.newPage(); const err = [];
+  p.on('pageerror', (e) => err.push(e.message));
+  await p.goto(URL, { waitUntil: 'networkidle' }); await p.waitForTimeout(2500);
+  await p.locator('[data-recep]:visible').first().click();
+  let token = '';
+  for (let i = 0; i < 20 && !token; i++) { await p.waitForTimeout(1000); token = await p.evaluate(() => document.querySelector('#tsCaja input[name="cf-turnstile-response"]')?.value || ''); }
+  const visible = await p.evaluate(() => { const c = document.getElementById('tsCaja'); return c ? Math.round(c.getBoundingClientRect().height) : -1; });
+  lineas.push(`${nombre}: caja del filtro ${visible >= 0 ? 'existe (alto ' + visible + ' px)' : 'NO existe'} · pase ${token ? 'OK (' + token.length + ' caracteres)' : 'NO llegó en 20 s'}${err.length ? ' · ERRORES ' + err.join(' | ') : ''}`);
+  await p.locator('#recep').scrollIntoViewIfNeeded(); await p.screenshot({ path: `out/turnstile-${nombre}.png` });
+  await ctx.close();
+}
+await nav.close();
+fs.writeFileSync('out/turnstile.txt', lineas.join('\n')); console.log(lineas.join('\n'));
