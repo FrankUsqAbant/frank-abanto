@@ -2,15 +2,16 @@
 import fs from 'node:fs';
 const BASE = (process.env.SOFIA || 'https://recepcionista-frank.usquizafranquer.workers.dev').replace(/\/$/, '');
 const CLAVE = process.env.SOFIA_CLAVE_PRUEBAS || '';
+const REAL = fs.existsSync('.github/sofia-real');   // canal real: Frank recibe el aviso (nombre marcado como PRUEBA)
 const frases = ['Hola, tengo una pastelería en Cajamarca', '¿Cuánto cuesta una página web?', 'Quiero que mis clientes pidan tortas por la web', 'Para fin de mes',
-  'Me llamo Rosa', 'Mi celular es 987 654 321', 'rosa.prueba@ejemplo.com', 'El jueves a las 4 de la tarde', 'Gracias, hasta luego'];
+  REAL ? 'Me llamo Rosa PRUEBA de Claude' : 'Me llamo Rosa', 'Mi celular es 987 654 321', 'rosa.prueba@ejemplo.com', 'El jueves a las 4 de la tarde', 'Gracias, hasta luego'];
 const sesion = 'lat' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const lineas = [`== Latencia de Sofía · ${BASE}`];
 const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
 for (const texto of frases) {
   const t0 = Date.now(); let primera = 0, respuesta = '', estado = '', ficha = null;
   const r = await fetch(BASE + '/chat', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://frank-abanto.pages.dev' },
-    body: JSON.stringify({ sesion, texto, prueba: true, clave: CLAVE }) });
+    body: JSON.stringify({ sesion, texto, prueba: !REAL, clave: CLAVE }) });
   if ((r.headers.get('content-type') || '').includes('event-stream')) {
     const lector = r.body.getReader(), dec = new TextDecoder(); let buf = '';
     while (true) {
