@@ -71,6 +71,12 @@ jobs:
         env:
           SOFIA_CLAVE_PRUEBAS: ${{ secrets.SOFIA_CLAVE_PRUEBAS }}
         run: SOFIA=$(cat .github/sofia-url.txt) node .github/escenarios.mjs || true
+      - name: Parpadeo en movil
+        if: ${{ hashFiles('.github/parpadeo') != '' }}
+        run: |
+          npx playwright install --with-deps chromium
+          URL=$(cat .github/parpadeo) node .github/parpadeo.mjs || true
+          ffmpeg -loglevel error -pattern_type glob -i 'out/parpadeo/*.png' -vf "scale=206:-1,tile=8x8:padding=4:color=white" -frames:v 1 out/parpadeo-hoja.png || true
       - name: Latencia de Sofia (actual y prueba)
         run: |
           node .github/latencia.mjs || true
