@@ -42,6 +42,8 @@ jobs:
         run: node .github/extra.mjs
       - name: Filtro antibots
         run: node .github/turnstile.mjs || true
+      - name: Rendimiento (carga y scroll)
+        run: node .github/rendimiento.mjs || true
       - uses: actions/upload-artifact@v4
         with:
           name: auditoria
