@@ -66,6 +66,11 @@ jobs:
       - name: Rendimiento (carga y scroll)
         if: ${{ hashFiles('.github/solo-sofia') == '' }}
         run: node .github/rendimiento.mjs || true
+      - name: Casos de Sofia (vista previa)
+        if: ${{ hashFiles('.github/sofia-url.txt') != '' }}
+        env:
+          SOFIA_CLAVE_PRUEBAS: ${{ secrets.SOFIA_CLAVE_PRUEBAS }}
+        run: SOFIA=$(cat .github/sofia-url.txt) node .github/escenarios.mjs || true
       - name: Latencia de Sofia (actual y prueba)
         run: |
           node .github/latencia.mjs || true
