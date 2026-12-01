@@ -72,7 +72,7 @@ for (const [nombre, opts] of casos) {
   fallidos.forEach((e) => log(`  recurso fallido: ${e}`));
   // carrusel: ¿cuántos proyectos y cuántas imágenes cargaron de verdad?
   const proy = await page.evaluate(() => [...document.querySelectorAll('#lista-proy .proy')].map((a) => {
-    const i = a.querySelector('img'); return `${a.querySelector('h3')?.textContent}:${i && i.complete && i.naturalWidth ? 'ok' : 'SIN IMAGEN'}:${(i?.currentSrc || '').split('/').slice(-2).join('/')}`;
+    const i = a.querySelector('img'); return `${a.querySelector('h3')?.textContent}:${i && i.complete && i.naturalWidth ? 'ok' : i && i.loading === 'lazy' && !i.complete ? 'pendiente (fuera de pantalla)' : 'SIN IMAGEN'}:${(i?.currentSrc || '').split('/').slice(-2).join('/')}`;
   }));
   log(`  proyectos (${proy.length}): ${proy.join(' | ')}`);
   // botón flotante: ¿aparece al subir y se esconde al bajar?
