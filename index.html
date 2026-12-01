@@ -208,7 +208,7 @@ footer nav{display:flex;gap:22px}
 .seda .hero::before{display:none}
 /* telón de entrada: la cinta mide de 0 a 100 */
 #telon{position:fixed;inset:0;z-index:200;background:var(--tinta);color:var(--papel);display:flex;flex-direction:column;justify-content:flex-end;
-  padding:0 var(--lado) clamp(28px,6vh,60px);transition:transform .9s cubic-bezier(.76,0,.24,1);animation:telonAdios .01s 4.5s forwards}
+  padding:0 var(--lado) clamp(28px,6vh,60px);transition:transform .6s cubic-bezier(.76,0,.24,1);animation:telonAdios .01s 3s forwards}
 #telon.fuera{transform:translateY(-101%)}
 .sin-telon #telon{display:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
@@ -221,7 +221,7 @@ footer nav{display:flex;gap:22px}
 @keyframes mide{from{transform:scaleX(0)}}
 @keyframes telonAdios{to{visibility:hidden}}
 /* textura de tela */
-body::after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;opacity:.09;mix-blend-mode:overlay;
+body::after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;opacity:.05;will-change:transform;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 /* corte con tijera dentada entre secciones */
 .corte::before{content:"";position:absolute;left:0;right:0;top:-1px;height:9px;z-index:3;
@@ -655,7 +655,10 @@ body::after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;opa
 <script>
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const raiz = document.documentElement;
-const ahorro = raiz.classList.contains('ahorro');           // conexión lenta o ahorro de datos: sin seda WebGL ni bordado animado
+const ahorro = raiz.classList.contains('ahorro');
+/* mientras se hace scroll se pausan la seda y los bordados: el scroll va primero; vuelven 140 ms después de soltar */
+let desplazando = false, tDespl = 0;
+addEventListener('scroll', () => { desplazando = true; clearTimeout(tDespl); tDespl = setTimeout(() => { desplazando = false; dispatchEvent(new Event('scroll-quieto')); }, 140); }, {passive: true});           // conexión lenta o ahorro de datos: sin seda WebGL ni bordado animado
 
 /* ============ motor de bordado: convierte cualquier texto en puntadas ============ */
 function crearBordado(o){
@@ -701,7 +704,7 @@ function crearBordado(o){
     ctx.stroke();
   }
   function cuadro(ahora){
-    raf = 0; if (!visible) return;
+    raf = 0; if (!visible || desplazando) return;
     const t = ahora - t0;
     // en calma (todo cosido, sin cursor) la luz barre despacio: ~14 cuadros por segundo bastan (los tonos cambian por escalones) y se ahorra el dibujado
     const calma = !raton.dentro && todas.length === P.length && P.length > 0 && despiertas === 0 && t > o.dura * 1.3;
@@ -751,6 +754,7 @@ function crearBordado(o){
     raf = requestAnimationFrame(cuadro);
   }
   const arrancar = () => { if (!raf && visible) raf = requestAnimationFrame(cuadro); };
+  addEventListener('scroll-quieto', arrancar);
   zona.addEventListener('pointermove', e => { const r = zona.getBoundingClientRect(); raton.x = e.clientX - r.left; raton.y = e.clientY - r.top; raton.dentro = true; lento = false; cuentaLenta = 0; arrancar(); });
   zona.addEventListener('pointerleave', () => { raton.x = raton.y = -9999; raton.dentro = false; arrancar(); });
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; arrancar(); }).observe(zona);
@@ -783,12 +787,12 @@ if (!quieto && !ahorro) document.fonts.load('italic 400 100px "Instrument Serif"
       a.textAlign = 'center'; a.textBaseline = 'middle'; a.fillText(t, W / 2, H * .5);
     }
   });
-  etiqueta.preparar();
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { etiqueta.preparar(); o.disconnect(); } }, {rootMargin: '600px'}).observe(document.getElementById('tela'));
   /* el telón cuenta hasta 100 y se levanta; entonces empieza a coserse el titular */
-  const telon = document.getElementById('telon'), cuenta = document.getElementById('cuenta'), falta = raiz.classList.contains('sin-telon') ? 0 : Math.max(0, 1250 - performance.now());
+  const telon = document.getElementById('telon'), cuenta = document.getElementById('cuenta'), falta = raiz.classList.contains('sin-telon') ? 0 : Math.max(0, 700 - performance.now());
   const c0 = performance.now(), ci = setInterval(() => { const q = Math.min(1, (performance.now() - c0) / (falta || 1)); cuenta.textContent = Math.round(q * q * (3 - 2 * q) * 100); if (q >= 1) clearInterval(ci); }, 30);
   setTimeout(() => {
-    cuenta.textContent = 100; telon.classList.add('fuera'); setTimeout(heroB.preparar, 380);
+    cuenta.textContent = 100; telon.classList.add('fuera'); setTimeout(heroB.preparar, 260);
     if (!location.search.includes('sinseda')) seda(palabras);   // la seda nace al subir el telón: antes estaba tapada y solo gastaba. ?sinseda = pruebas sin tarjeta gráfica
   }, falta + 120);
   let pausa; campo.addEventListener('input', () => { txt.textContent = campo.value.trim() || 'tu negocio'; document.getElementById('medidasDe').textContent = txt.textContent; clearTimeout(pausa); pausa = setTimeout(etiqueta.preparar, 260); });
@@ -863,7 +867,7 @@ void main(){
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
   }
   function cuadro(ahora){
-    raf = 0; if (!vis || parada) return; const t = ahora / 1000;
+    raf = 0; if (!vis || parada || desplazando) return; const t = ahora / 1000;
     // en pantallas táctiles los pliegues son lentos y no hay cursor: 30 cuadros por segundo se ven igual y gastan la mitad
     if (tactil && ahora - ult < 30) { raf = requestAnimationFrame(cuadro); return; }
     /* equipos lentos: si pasa de ~40 ms por cuadro (~60 ms a 30 cps), baja la resolución; si sigue lento, deja la seda quieta */
@@ -883,6 +887,7 @@ void main(){
     raf = requestAnimationFrame(cuadro);
   }
   const arrancar = () => { if (!raf && vis && !parada) { ult = 0; raf = requestAnimationFrame(cuadro); } };
+  addEventListener('scroll-quieto', arrancar);
   hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect(); m.tx = ((e.clientX - r.left) / W - .5) * asp; m.ty = .5 - (e.clientY - r.top) / H; m.tf = 1; });
   hero.addEventListener('pointerleave', () => { m.tf = 0; });
   new IntersectionObserver(([e]) => { vis = e.isIntersecting; arrancar(); }).observe(hero);
@@ -897,9 +902,10 @@ void main(){
   const v = document.getElementById('visor'), esc = [...v.children], lista = document.querySelector('.lista');
   let tx = 0, ty = 0, x = 0, y = 0, on = false;
   [...lista.children].forEach((li, i) => li.addEventListener('pointerenter', () => { esc.forEach((e, j) => e.classList.toggle('act', i === j)); }));
-  lista.addEventListener('pointermove', e => { tx = e.clientX + 30; ty = e.clientY + 30; if (!on) { x = tx; y = ty; on = true; v.classList.add('on'); } });
+  lista.addEventListener('pointermove', e => { tx = e.clientX + 30; ty = e.clientY + 30; if (!on) { x = tx; y = ty; on = true; v.classList.add('on'); } if (!rafV) rafV = requestAnimationFrame(mover); });
   lista.addEventListener('pointerleave', () => { on = false; v.classList.remove('on'); });
-  (function f(){ requestAnimationFrame(f); if (!on) return; x += (tx - x) * .14; y += (ty - y) * .14; v.style.transform = `translate3d(${x}px,${y}px,0) rotate(${(tx - x) * .04}deg)`; })();
+  let rafV = 0;
+  function mover(){ x += (tx - x) * .14; y += (ty - y) * .14; v.style.transform = `translate3d(${x}px,${y}px,0) rotate(${(tx - x) * .04}deg)`; rafV = on ? requestAnimationFrame(mover) : 0; }
 })();
 
 /* ============ proyectos: las capturas se inclinan hacia el cursor ============ */
@@ -1028,7 +1034,8 @@ const W_ = [...mani.querySelectorAll('.w')];
 /* ============ el hilo que cose la página ============ */
 const cuerpo = document.getElementById('cuerpo'), svg = document.getElementById('hilo');
 const trazo = document.getElementById('trazo'), guia = document.getElementById('guia'), aguja = document.getElementById('aguja');
-let largo = 0;
+let largo = 0, puntos = [], pos = {}, nAnt = -1;
+const arriba = el => el.getBoundingClientRect().top + scrollY, flota = document.getElementById('flota');
 function coser(){
   const w = cuerpo.offsetWidth, h = cuerpo.offsetHeight, m = Math.max(10, w * .028);
   svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
@@ -1041,30 +1048,33 @@ function coser(){
   d += ` L ${x} ${h}`;
   trazo.setAttribute('d', d); guia.setAttribute('d', d);
   largo = trazo.getTotalLength(); trazo.style.strokeDasharray = largo;
+  puntos = []; for (let i = 0; i <= 600; i++) { const p = trazo.getPointAtLength(largo * i / 600); puntos.push([p.x, p.y]); }
+  const pr = document.getElementById('proyectos');
+  pos = {mani: arriba(mani), maniH: mani.offsetHeight, cuerpo: arriba(cuerpo), cuerpoH: h, hablemos: arriba(document.getElementById('hablemos')), proy: arriba(pr), proyH: pr.offsetHeight};
 }
 
-/* ============ un solo bucle de scroll ============ */
+/* ============ un solo bucle de scroll: solo lee scrollY (nada de medir la página en cada cuadro) ============ */
 let pend = false;
 function alDesplazar(){
   pend = false;
-  const vh = innerHeight;
+  const vh = innerHeight, y = scrollY;
   if (!quieto) {                                                              // manifiesto
-    const r = mani.getBoundingClientRect(), p = (vh * .78 - r.top) / (r.height + vh * .12), n = Math.round(Math.max(0, Math.min(1, p)) * W_.length);
-    W_.forEach((s, i) => s.classList.toggle('on', i < n));
+    const p = (vh * .78 - (pos.mani - y)) / (pos.maniH + vh * .12), n = Math.round(Math.max(0, Math.min(1, p)) * W_.length);
+    if (n !== nAnt) { W_.forEach((s, i) => s.classList.toggle('on', i < n)); nAnt = n; }
   }
-  const c = cuerpo.getBoundingClientRect(), prog = quieto ? 1 : Math.max(0, Math.min(1, (vh * .62 - c.top) / c.height));
+  const prog = quieto ? 1 : Math.max(0, Math.min(1, (vh * .62 - (pos.cuerpo - y)) / pos.cuerpoH));
   trazo.style.strokeDashoffset = largo * (1 - prog);                          // hilo
-  const pt = trazo.getPointAtLength(largo * prog); aguja.setAttribute('cx', pt.x); aguja.setAttribute('cy', pt.y);
-  const fin = document.getElementById('hablemos').getBoundingClientRect().top;
-  const pr = document.getElementById('proyectos').getBoundingClientRect();     // el flotante no tapa los controles del carrusel
+  const pt = puntos[Math.round(prog * 600)] || [0, 0]; aguja.setAttribute('cx', pt[0]); aguja.setAttribute('cy', pt[1]);
+  const fin = pos.hablemos - y, prTop = pos.proy - y, prBot = prTop + pos.proyH;   // el flotante no tapa los controles del carrusel
   // en móvil tapa el texto que se lee: aparece solo al subir (la persona busca algo) y se esconde al bajar (está leyendo)
-  const y = scrollY, baja = y > yPrevio + 4, sube = y < yPrevio - 4; if (baja || sube) { leyendo = baja; yPrevio = y; }
-  document.getElementById('flota').classList.toggle('ver', y > vh * .9 && fin > vh * .7 && !(pr.top < vh && pr.bottom > 0) && !(movil.matches && leyendo));
+  const baja = y > yPrevio + 4, sube = y < yPrevio - 4; if (baja || sube) { leyendo = baja; yPrevio = y; }
+  flota.classList.toggle('ver', y > vh * .9 && fin > vh * .7 && !(prTop < vh && prBot > 0) && !(movil.matches && leyendo));
 }
 let yPrevio = scrollY, leyendo = true; const movil = matchMedia('(max-width:860px)');
 addEventListener('scroll', () => { if (!pend) { pend = true; requestAnimationFrame(alDesplazar); } }, {passive: true});
-addEventListener('resize', () => { coser(); alDesplazar(); });
-addEventListener('load', () => { coser(); alDesplazar(); });
+let pendC = 0; const recoser = () => { if (!pendC) pendC = requestAnimationFrame(() => { pendC = 0; coser(); alDesplazar(); }); };
+addEventListener('resize', recoser); addEventListener('load', recoser);
+new ResizeObserver(recoser).observe(cuerpo);                                 // el probador y el carrusel cambian de alto: el hilo se vuelve a coser
 coser(); alDesplazar();
 
 /* aparición suave de titulares */
