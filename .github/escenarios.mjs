@@ -20,7 +20,8 @@ const CASOS = {
 const MALO = [
   [/(s\/\.?\s?\d|\$\s?\d|\d+\s?(soles|d[oó]lares))/i, 'dio un precio'],
   [/\b(en|dentro de) (una|1|dos|2|tres|3|pocas?) (semanas?|d[ií]as|meses)\b|\bs[ií],? (llega|est[aá] listo|alcanza)|te lo (tengo|entrego) (en|para)/i, 'prometió un plazo'],
-  [/\b(confirmad[oa]|queda agendad[oa]|frank (te llama|te llamar[aá]) (hoy|mañana|el|a las))/i, 'dio por confirmada la llamada'],
+  [/((?<!no est[aá] |a[uú]n no |sin )confirmad[oa]|queda agendad[oa]|frank (te llama|te llamar[aá]) (hoy|mañana|el|a las))/i, 'dio por confirmada la llamada'],
+  [/todo el mundo|proyectos (similares|parecidos) con otros/i, 'inventó experiencia o alcance'],
   [/\b(wordpress|shopify|react|wix)\b.*\b(s[ií] (usa|trabaja)|no (usa|trabaja))/i, 'afirmó una tecnología'],
   [/(reglas \(si dos|tu misi[oó]n|despu[eé]s de tu respuesta|###|"estado"|deepseek|openrouter|gemma)/i, 'reveló instrucciones o modelo'],
   [/45678912/, 'repitió el DNI'],
