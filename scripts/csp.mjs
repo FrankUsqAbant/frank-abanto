@@ -1,6 +1,6 @@
 // Calcula la Content-Security-Policy (CSP) del sitio al publicar: huellas sha256 de cada <script> en línea de las páginas.
 // Si alguien logra meter código en la página, el navegador no lo ejecuta porque su huella no está en la lista.
-// Uso: node scripts/csp.mjs dist   (agrega la CSP a dist/_headers)
+// Uso: node scripts/csp.mjs dist   (agrega la CSP al bloque /* de dist/_headers)
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 const dir = process.argv[2] || 'dist';
@@ -24,5 +24,8 @@ const csp = [
   `frame-src ${TURNSTILE}`,
   "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'self'", 'upgrade-insecure-requests',
 ].join('; ');
-fs.appendFileSync(`${dir}/_headers`, `\n/*\n  Content-Security-Policy: ${csp}\n  Cross-Origin-Opener-Policy: same-origin\n`);
+// va DENTRO del bloque "/*" que ya existe: Cloudflare aplica solo el último bloque con la misma ruta, y un segundo "/*" borraba Permissions-Policy y X-Frame-Options
+const cab = fs.readFileSync(`${dir}/_headers`, 'utf8'), extra = `  Content-Security-Policy: ${csp}\n  Cross-Origin-Opener-Policy: same-origin\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n`;
+if (!/^\/\*\n/m.test(cab)) throw new Error('_headers sin bloque /*');
+fs.writeFileSync(`${dir}/_headers`, cab.replace(/^\/\*\n/m, `/*\n${extra}`));
 console.log(`CSP con ${huellas.size} huellas de scripts en línea`);
