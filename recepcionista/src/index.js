@@ -219,12 +219,14 @@ async function humano(env, token, ip) {
 }
 
 export default {
-  // todos los días: borra conversaciones de más de 12 meses (lo promete la política de privacidad) y frenos vencidos
+  // todos los días: borra conversaciones de más de 12 meses (lo promete la política de privacidad),
+  // las de las pruebas automáticas de más de 1 día (basura) y los frenos vencidos
   async scheduled(evento, env) {
-    const limite = new Date(Date.now() - 365 * 86400000).toISOString();
+    const limite = new Date(Date.now() - 365 * 86400000).toISOString(), ayer = new Date(Date.now() - 86400000).toISOString();
+    const viejas = "SELECT id FROM conversaciones WHERE actualizada < ?1 OR (canal = 'prueba' AND actualizada < ?2)";
     await env.DB.batch([
-      env.DB.prepare('DELETE FROM mensajes WHERE conv_id IN (SELECT id FROM conversaciones WHERE actualizada < ?)').bind(limite),
-      env.DB.prepare('DELETE FROM conversaciones WHERE actualizada < ?').bind(limite),
+      env.DB.prepare(`DELETE FROM mensajes WHERE conv_id IN (${viejas})`).bind(limite, ayer),
+      env.DB.prepare(`DELETE FROM conversaciones WHERE id IN (${viejas})`).bind(limite, ayer),
       env.DB.prepare('DELETE FROM limites WHERE vence < ?').bind(Math.floor(Date.now() / 1000)),
     ]);
   },
