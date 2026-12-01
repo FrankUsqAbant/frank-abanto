@@ -449,6 +449,7 @@ body::after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;opa
 .probador .respaldo input[aria-invalid=true]{border-color:#ff8a70}
 .probador .respaldo .btn{width:100%;min-height:48px;padding:0 20px}
 .probador .ts-caja{margin-top:10px}.probador .ts-caja:empty{display:none}
+.probador .nota a,.probador .respaldo .mono a{color:inherit;text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -564,7 +565,7 @@ body::after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;opa
             <input id="txt" type="text" maxlength="600" placeholder="Escribe aquí…">
             <button class="btn" id="enviar" type="submit">Enviar</button>
           </form>
-          <p class="nota mono">Sofía es un asistente con IA · Frank revisa cada caso · Lo que escribas se guarda solo para atenderte (Ley 29733)</p>
+          <p class="nota mono">Sofía es un asistente con IA · Frank revisa cada caso · Lo que escribas se guarda solo para atenderte · <a href="/privacidad">Privacidad (Ley 29733)</a></p>
         </div>
       </div>
     </div>
@@ -641,7 +642,7 @@ body::after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;opa
 
 <footer>
   <a class="marca-nav" href="#inicio" aria-label="Frank Abanto - Inicio"><img src="logo.svg" alt="" width="30" height="30" class="logo-nav"><span class="firma">Frank Abanto</span></a>
-  <nav aria-label="Pie"><a href="https://github.com/FrankUsqAbant" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/FrankUsqAbanto" target="_blank" rel="noopener noreferrer">X</a><a href="#servicios">Servicios</a><a href="#proyectos">Proyectos</a></nav>
+  <nav aria-label="Pie"><a href="https://github.com/FrankUsqAbant" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/FrankUsqAbanto" target="_blank" rel="noopener noreferrer">X</a><a href="#servicios">Servicios</a><a href="#proyectos">Proyectos</a><a href="/privacidad">Privacidad</a></nav>
   <span>© 2026 Frank Abanto · Cajamarca, Perú · Software e IA a tu medida</span>
 </footer>
 
@@ -992,12 +993,14 @@ const carrusel = (function(){
     const t0 = usarCab ? m[2].trim() : d, texto = t0.charAt(0).toUpperCase() + t0.slice(1);
     let tags = (r.topics || []).filter(t => !META.has(t)).map(t => BONITO[t] || t); if (!tags.length && r.language) tags = [r.language];
     const og = `https://opengraph.githubassets.com/1/${USER}/${r.name}`, foto = r.captura === false ? og : `proyectos/${esc(r.name)}.webp`;
-    return `<article class="proy"><a class="marco" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="Ver demo de ${esc(titulo)}"><img loading="lazy" src="${foto}" data-alt="${og}" onerror="var n=this.dataset.alt;this.dataset.alt='';if(n)this.src=n" alt="Captura de ${esc(titulo)}"></a>
+    return `<article class="proy"><a class="marco" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="Ver demo de ${esc(titulo)}"><img loading="lazy" src="${foto}" data-alt="${og}" alt="Captura de ${esc(titulo)}"></a>
       <div><span class="n mono">${String(i + 1).padStart(2, '0')} · ${new Date(r.pushed_at).getFullYear()}</span><h3>${esc(titulo)}</h3><p>${esc(texto)}</p>
         <div class="tags">${tags.slice(0, 4).map(t => `<span>${esc(t)}</span>`).join('')}</div>
         <div class="enl"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Ver demo ↗</a><a href="${esc(codeUrl)}" target="_blank" rel="noopener noreferrer">Código ↗</a></div></div></article>`;
   }).join('');
   document.getElementById('lista-proy').innerHTML = html;
+  // si falta la captura propia, usa la tarjeta de GitHub (sin código en línea: la CSP lo bloquearía)
+  document.querySelectorAll('#lista-proy img[data-alt]').forEach(i => i.addEventListener('error', () => { const n = i.dataset.alt; i.dataset.alt = ''; if (n) i.src = n; }));
   document.querySelectorAll('#lista-proy .marco').forEach(inclinar);
   carrusel.refrescar();
   setTimeout(() => { coser(); alDesplazar(); }, 0);          // tras iniciar el resto del script (con caché esto corre síncrono)
@@ -1198,7 +1201,7 @@ function sugerencias(lista){
 function formularioRespaldo(){
   if ($('formRespaldo')) return;
   const f = document.createElement('form'); f.id = 'formRespaldo'; f.className = 'respaldo';
-  f.innerHTML = '<p class="mono">Déjame tus datos y Frank te escribe en menos de 24 horas</p>'
+  f.innerHTML = '<p class="mono">Déjame tus datos y Frank te escribe en menos de 24 horas · <a href="/privacidad">privacidad</a></p>'
     + '<label class="sr" for="rNom">Tu nombre</label><input id="rNom" maxlength="80" placeholder="Tu nombre" autocomplete="name">'
     + '<label class="sr" for="rCon">Tu WhatsApp o correo</label><input id="rCon" maxlength="120" placeholder="Tu WhatsApp o correo" required autocomplete="tel">'
     + '<label class="sr" for="rNec">Qué necesitas</label><input id="rNec" maxlength="300" placeholder="¿Qué necesitas?">'

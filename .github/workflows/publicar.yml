@@ -40,8 +40,9 @@ jobs:
       - name: Carpeta limpia
         run: |
           mkdir dist
-          cp index.html 404.html robots.txt sitemap.xml _headers favicon.svg logo.svg frank-avatar.webp og-image.png proyectos.json dist/
+          cp index.html 404.html privacidad.html robots.txt sitemap.xml _headers favicon.svg logo.svg frank-avatar.webp og-image.png proyectos.json dist/
           cp -r proyectos fonts dist/
+          node scripts/csp.mjs dist
       - name: Subir a Cloudflare Pages
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: npx -y wrangler@4 pages deploy dist --project-name frank-abanto --branch main --commit-dirty=true

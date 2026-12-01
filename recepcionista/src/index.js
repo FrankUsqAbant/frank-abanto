@@ -219,6 +219,15 @@ async function humano(env, token, ip) {
 }
 
 export default {
+  // todos los días: borra conversaciones de más de 12 meses (lo promete la política de privacidad) y frenos vencidos
+  async scheduled(evento, env) {
+    const limite = new Date(Date.now() - 365 * 86400000).toISOString();
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM mensajes WHERE conv_id IN (SELECT id FROM conversaciones WHERE actualizada < ?)').bind(limite),
+      env.DB.prepare('DELETE FROM conversaciones WHERE actualizada < ?').bind(limite),
+      env.DB.prepare('DELETE FROM limites WHERE vence < ?').bind(Math.floor(Date.now() / 1000)),
+    ]);
+  },
   async fetch(req, env, ctx) {
     const origen = req.headers.get('origin') || '';
     const permitido = ORIGENES.some((re) => re.test(origen)) ? origen : '';
