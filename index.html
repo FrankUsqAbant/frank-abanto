@@ -1084,7 +1084,6 @@ document.querySelectorAll('.sube').forEach(el => io.observe(el));
 (function probador(){
 const $ = id => document.getElementById(id);
 /* ============ el probador ============ */
-const CAL = 'https://cal.com/franquer-abanto-i45gjj/frank.pages.dev';
 const RUBROS = [
   {re: /pan|pastel|torta|dulce|reposter|cake|bizcoch/i, frase: ['Tortas que se vuelven', 'recuerdo'], texto: 'Pide tu torta por WhatsApp y recógela lista.', prods: ['Torta de chocolate', 'Pie de manzana', 'Bocaditos'],
     q: '¿Tienen torta de chocolate para hoy?', r: n => `¡Hola! Sí, en ${n} tenemos torta de chocolate lista para hoy. ¿Para cuántas personas la necesitas?`,
