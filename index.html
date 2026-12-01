@@ -1174,7 +1174,7 @@ async function vida(tipo, R, n){
 const SOFIA = (() => { try { return localStorage.getItem('sofia-url') || ''; } catch (e) { return ''; } })() || 'https://recepcionista-frank.usquizafranquer.workers.dev';   // sofia-url: solo para pruebas
 let ultimoTipo = 'web', ocupada = false, cita = null, abierta = false;
 /* filtro antibots: Cloudflare Turnstile (casi siempre invisible). Si TS_KEY está vacío, no se usa. */
-const TS_KEY = '';
+const TS_KEY = '0x4AAAAAAGacVVmXwlKiVAtw';
 let tsToken = null, tsId = null;
 function filtroAntibots(){
   if (!TS_KEY || tsId !== null || prueba) return;
