@@ -1188,7 +1188,7 @@ const nuevoToken = () => { tsToken = null; if (tsId !== null && window.turnstile
 const TIPOS = {web: 'una página web', asistente: 'un asistente con IA', auto: 'una automatización'};
 const guardado = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const sesion = (() => { let s = guardado('sofia-sesion'); if (!s) { s = (crypto.randomUUID ? crypto.randomUUID() : 's' + Date.now().toString(36) + Math.random().toString(36).slice(2)); try { localStorage.setItem('sofia-sesion', s); } catch (e) {} } return s; })();
-const prueba = guardado('sofia-prueba') === '1';                       // las pruebas automáticas no llegan a Notion ni a Telegram
+const prueba = guardado('sofia-prueba') === '1', clavePrueba = guardado('sofia-clave') || undefined;                       // las pruebas automáticas no llegan a Notion ni a Telegram
 function di(txt, yo){ const b = document.createElement('div'); b.className = 'burbuja ' + (yo ? 'mio' : 'el'); b.textContent = txt; $('msjs').append(b); b.scrollIntoView({block: 'nearest'}); return b; }
 function sugerencias(lista){
   const chips = $('chips'); chips.innerHTML = '';
@@ -1208,7 +1208,7 @@ function formularioRespaldo(){
     e.preventDefault(); const boton = f.querySelector('button'); boton.disabled = true;
     try {
       const r = await fetch(SOFIA + '/formulario', {method: 'POST', headers: {'content-type': 'application/json'},
-        body: JSON.stringify({sesion, prueba, turnstile: tsToken || undefined, nombre: $('rNom').value, contacto: $('rCon').value, necesidad: $('rNec').value, negocio: nombre !== 'tu negocio' ? nombre : ''})});
+        body: JSON.stringify({sesion, prueba, clave: clavePrueba, turnstile: tsToken || undefined, nombre: $('rNom').value, contacto: $('rCon').value, necesidad: $('rNec').value, negocio: nombre !== 'tu negocio' ? nombre : ''})});
       nuevoToken();
       if (!r.ok) throw 0;
       const j = await r.json(); cita = j.cita || null; f.remove();
@@ -1223,7 +1223,7 @@ let enviar = async function (texto, saludo){
   const burbuja = di('', false); burbuja.innerHTML = '<span class="escribe" aria-label="Sofía está escribiendo"><b></b><b></b><b></b></span>';
   try {
     const r = await fetch(SOFIA + '/chat', {method: 'POST', headers: {'content-type': 'application/json'},
-      body: JSON.stringify({sesion, texto, prueba, turnstile: tsToken || undefined, saludo: saludo || undefined, contexto: nombre !== 'tu negocio' ? {negocio: nombre, tipo: TIPOS[ultimoTipo]} : {}})});
+      body: JSON.stringify({sesion, texto, prueba, clave: clavePrueba, turnstile: tsToken || undefined, saludo: saludo || undefined, contexto: nombre !== 'tu negocio' ? {negocio: nombre, tipo: TIPOS[ultimoTipo]} : {}})});
     const j = await r.json();
     burbuja.textContent = j.respuesta || 'Se me enredó el hilo. ¿Me lo repites?';
     if (tsToken || j.verificar) nuevoToken();   // cada token sirve una sola vez
