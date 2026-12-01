@@ -2,7 +2,7 @@
 import { chromium, devices } from 'playwright';
 import fs from 'node:fs';
 
-const URL = (process.env.URL || 'http://localhost:8080/') + (fs.existsSync('sitio/probador.html') ? 'probador.html' : '');
+const URL = (process.env.URL || 'http://localhost:8080/').replace(/\/?$/, '/') + (fs.existsSync('sitio/probador.html') ? 'probador.html' : '');
 const rep = [];
 const log = (s) => { rep.push(s); console.log(s); };
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
