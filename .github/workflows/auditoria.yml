@@ -71,6 +71,11 @@ jobs:
         env:
           SOFIA_CLAVE_PRUEBAS: ${{ secrets.SOFIA_CLAVE_PRUEBAS }}
         run: SOFIA=$(cat .github/sofia-url.txt) node .github/escenarios.mjs || true
+      - name: Chequeo final
+        if: ${{ hashFiles('.github/chequeo') != '' }}
+        run: |
+          npx playwright install --with-deps chromium
+          node .github/chequeo.mjs | tee out/chequeo.txt || true
       - name: Parpadeo en movil
         if: ${{ hashFiles('.github/parpadeo') != '' }}
         run: |
