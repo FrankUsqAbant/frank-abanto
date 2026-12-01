@@ -9,7 +9,9 @@ CREATE TABLE IF NOT EXISTS conversaciones (
   ficha TEXT NOT NULL DEFAULT '{}',          -- negocio, rubro, necesidad, plazo, nombre, telefono, correo (JSON)
   notion_id TEXT,
   aviso TEXT,                                -- huella de lo último que se avisó a Telegram
-  verificada INTEGER NOT NULL DEFAULT 0      -- 1 = pasó el filtro antibots (Turnstile)
+  verificada INTEGER NOT NULL DEFAULT 0,     -- 1 = pasó el filtro antibots (Turnstile)
+  cerrada INTEGER NOT NULL DEFAULT 0,        -- 1 = el cliente se despidió con sus datos (se avisa sin esperar 15 min)
+  aviso_hora TEXT                            -- cuándo se procesó por última vez para Notion/Telegram
 );
 CREATE TABLE IF NOT EXISTS mensajes (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
