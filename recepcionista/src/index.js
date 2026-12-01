@@ -79,9 +79,9 @@ function separar(txt) {
 }
 
 // ---------- modelos: OpenRouter (principal) y Workers AI (respaldo real, otra fuente) ----------
-async function pensar(env, mensajes, modeloPrueba) {
+async function pensar(env, mensajes) {
   if (env.OPENROUTER_KEY) {
-    const modelo = modeloPrueba || env.MODELO || 'deepseek/deepseek-v4-flash';
+    const modelo = env.MODELO || 'deepseek/deepseek-v4-flash';
     try {
       const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST', signal: AbortSignal.timeout(20000),
@@ -112,9 +112,9 @@ async function historial(env, id, n) {
 }
 async function guardar(env, c, nuevos) {
   const t = ahora();
-  const ops = [env.DB.prepare(`INSERT INTO conversaciones (id, creada, actualizada, canal, estado, ficha, notion_id, aviso) VALUES (?,?,?,?,?,?,?,?)
-    ON CONFLICT(id) DO UPDATE SET actualizada=excluded.actualizada, canal=excluded.canal, estado=excluded.estado, ficha=excluded.ficha, notion_id=excluded.notion_id, aviso=excluded.aviso`)
-    .bind(c.id, c.creada || t, t, c.canal, c.estado, JSON.stringify(c.ficha), c.notion_id || null, c.aviso || null)];
+  const ops = [env.DB.prepare(`INSERT INTO conversaciones (id, creada, actualizada, canal, estado, ficha, notion_id, aviso, verificada) VALUES (?,?,?,?,?,?,?,?,?)
+    ON CONFLICT(id) DO UPDATE SET actualizada=excluded.actualizada, canal=excluded.canal, estado=excluded.estado, ficha=excluded.ficha, notion_id=excluded.notion_id, aviso=excluded.aviso, verificada=excluded.verificada`)
+    .bind(c.id, c.creada || t, t, c.canal, c.estado, JSON.stringify(c.ficha), c.notion_id || null, c.aviso || null, c.verificada ? 1 : 0)];
   for (const [rol, texto] of nuevos) ops.push(env.DB.prepare('INSERT INTO mensajes (conv_id, rol, texto, hora) VALUES (?,?,?,?)').bind(c.id, rol, texto, t));
   await env.DB.batch(ops);
 }
@@ -192,6 +192,32 @@ function actualizarFicha(c, datos, textoCliente) {
   c.estado = nuevo;
 }
 
+// ---------- frenos propios en D1 (tabla limites) ----------
+const LIMITES = {            // [máximo, segundos]
+  chat: [[10, 60], [150, 86400]], historial: [[30, 60]], formulario: [[3, 60], [5, 86400]],
+};
+const TOPES = { ia: 1500, formulario: 60 };   // por día, para todo el sitio
+async function contar(env, clave, segundos) {
+  const ventana = Math.floor(Date.now() / 1000 / segundos);
+  const fila = await env.DB.prepare('INSERT INTO limites (clave, n, vence) VALUES (?, 1, ?) ON CONFLICT(clave) DO UPDATE SET n = n + 1 RETURNING n')
+    .bind(`${clave}:${segundos}:${ventana}`, (ventana + 1) * segundos).first();
+  if (Math.random() < 0.02) await env.DB.prepare('DELETE FROM limites WHERE vence < ?').bind(Math.floor(Date.now() / 1000)).run();
+  return fila ? fila.n : 0;
+}
+async function sobreLimite(env, ip, tipo) {
+  for (const [max, seg] of LIMITES[tipo] || []) if ((await contar(env, `${tipo}:${ip}`, seg)) > max) return true;
+  return false;
+}
+async function sobreTope(env, ip, tipo) { return (await contar(env, `tope:${tipo}`, 86400)) > TOPES[tipo]; }
+
+// ---------- filtro antibots (Cloudflare Turnstile) ----------
+async function humano(env, token, ip) {
+  if (typeof token !== 'string' || token.length < 10 || token.length > 4096) return false;
+  const f = new FormData(); f.append('secret', env.TURNSTILE_SECRET); f.append('response', token); f.append('remoteip', ip);
+  try { const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: f }).then((x) => x.json()); return r.success === true; }
+  catch { return false; }
+}
+
 export default {
   async fetch(req, env, ctx) {
     const origen = req.headers.get('origin') || '';
@@ -202,10 +228,10 @@ export default {
       'access-control-allow-origin': permitido, 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400', vary: 'origin' } });
     if (url.pathname === '/salud') { const info = await infoTaller(env); return resp({ ok: true, fuente: info === INFO_BASE ? 'respaldo' : 'notion', modelo: env.OPENROUTER_KEY ? env.MODELO : 'workers-ai (sin llave de OpenRouter)' }); }
     if (!permitido) return resp({ error: 'origen' }, 403);
-    if (env.LIMITE) {
-      const { success } = await env.LIMITE.limit({ key: req.headers.get('cf-connecting-ip') || 'x' });
-      if (!success) return resp({ respuesta: 'Vas muy rápido. Espera un momento y seguimos.', estado: 'curioso' }, 429);
-    }
+    // freno propio (el de Cloudflare no frenaba): por persona/IP por minuto y por día
+    const ip = req.headers.get('cf-connecting-ip') || 'x';
+    const tipo = url.pathname === '/historial' ? 'historial' : url.pathname === '/formulario' ? 'formulario' : 'chat';
+    if (await sobreLimite(env, ip, tipo)) return resp({ respuesta: 'Vas muy rápido. Espera un momento y seguimos.', estado: 'curioso', frenado: true }, 429);
     const sesionOk = (s) => typeof s === 'string' && /^[a-zA-Z0-9-]{8,64}$/.test(s);
 
     // memoria: lo que ya conversó esta persona
@@ -219,6 +245,14 @@ export default {
     if (!sesionOk(b.sesion)) return resp({ error: 'sesion' }, 400);
     const c = (await cargar(env, b.sesion)) || { id: b.sesion, canal: 'web', estado: 'curioso', ficha: {} };
     if (b.prueba === true) c.canal = 'prueba';
+
+    // filtro antibots: una vez por conversación y siempre en el formulario. Las pruebas automáticas usan una clave propia.
+    const esPruebaAutorizada = env.CLAVE_PRUEBAS && typeof b.clave === 'string' && b.clave === env.CLAVE_PRUEBAS;
+    if (env.TURNSTILE_SECRET && !esPruebaAutorizada && (url.pathname === '/formulario' || !c.verificada)) {
+      if (!(await humano(env, b.turnstile, ip))) return resp({ verificar: true, respuesta: 'Confirma que eres una persona y seguimos.' }, 403);
+      c.verificada = 1;
+    }
+    if (url.pathname === '/formulario' && !esPruebaAutorizada && (await sobreTope(env, ip, 'formulario'))) return resp({ error: 'tope' }, 429);
 
     // respaldo sin IA: el cliente deja sus datos y Frank igual se entera
     if (url.pathname === '/formulario' && req.method === 'POST') {
@@ -253,9 +287,8 @@ export default {
       + (yaPresentada ? '\nYa te presentaste antes: no vuelvas a presentarte.' : '');
     const mensajes = [{ role: 'system', content: sistema }, ...previos.map((m) => ({ role: m.rol === 'cliente' ? 'user' : 'assistant', content: m.texto })), { role: 'user', content: texto }];
 
-    // solo para comparar modelos: pruebas marcadas que vienen de localhost pueden elegir el modelo
-    const modeloPrueba = c.canal === 'prueba' && permitido.startsWith('http://localhost') && /^[\w./:-]{3,80}$/.test(b.modelo || '') ? b.modelo : null;
-    const r = await pensar(env, mensajes, modeloPrueba);
+    // tope diario de respuestas con IA para todo el sitio: si se pasa, aparece el formulario (Frank no pierde clientes ni dinero)
+    const r = (await sobreTope(env, ip, 'ia')) ? null : await pensar(env, mensajes);
     if (!r || !r.respuesta) {   // sin IA: el sitio muestra el formulario de respaldo
       await guardar(env, c, [...(saludo ? [['sofia', saludo]] : []), ['cliente', texto]]);
       return resp({ caida: true, respuesta: 'Ahora mismo no puedo responderte bien. Déjame tus datos y Frank te escribe en menos de 24 horas.', estado: c.estado });

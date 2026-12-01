@@ -10,8 +10,5 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "sofia", "database_id": "95c716a6-d884-4657-a47b-cba929f1f5a1" }
   ],
-  "ratelimits": [
-    { "name": "LIMITE", "namespace_id": "4207", "simple": { "limit": 12, "period": 60 } }
-  ],
   "observability": { "enabled": true }
 }
