@@ -48,7 +48,7 @@ for (let i = 1; i <= 3; i++) {
   const m = await p.evaluate(() => ({ fcp: Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime || 0), lcp: Math.round(window.__lcp), telon: Math.round(window.__telon), bloqueo: Math.round(window.__lt),
     js: Math.round(performance.getEntriesByType('resource').filter((r) => r.initiatorType === 'script').reduce((s, r) => s + r.transferSize, 0) / 1024),
     html: Math.round(performance.getEntriesByType('navigation')[0].transferSize / 1024), total: Math.round((performance.getEntriesByType('resource').reduce((s, r) => s + r.transferSize, 0) + performance.getEntriesByType('navigation')[0].transferSize) / 1024) }));
-  log(`  corrida ${i}: primer pintado ${m.fcp} ms · telón se levanta ${m.telon} ms (+0,9 s de animación) · contenido principal ${m.lcp} ms · bloqueo ${m.bloqueo} ms · HTML ${m.html} KB · total ${m.total} KB`);
+  log(`  corrida ${i}: primer pintado ${m.fcp} ms · telón se levanta ${m.telon} ms (+0,6 s de animación) · contenido principal ${m.lcp} ms · bloqueo ${m.bloqueo} ms · HTML ${m.html} KB · total ${m.total} KB`);
   await ctx.close();
 }
 await nav.close(); fs.writeFileSync('out/rendimiento.txt', rep.join('\n'));
