@@ -448,6 +448,7 @@ body::after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;opa
 .probador .respaldo input:focus{outline:0;border-color:var(--hilo)}
 .probador .respaldo input[aria-invalid=true]{border-color:#ff8a70}
 .probador .respaldo .btn{width:100%;min-height:48px;padding:0 20px}
+.probador .ts-caja{margin-top:10px}.probador .ts-caja:empty{display:none}
 </style>
 </head>
 <body>
@@ -1172,6 +1173,18 @@ async function vida(tipo, R, n){
    si vuelve, Sofía la recuerda. Si la IA no responde, aparece un formulario simple para que igual deje sus datos. */
 const SOFIA = (() => { try { return localStorage.getItem('sofia-url') || ''; } catch (e) { return ''; } })() || 'https://recepcionista-frank.usquizafranquer.workers.dev';   // sofia-url: solo para pruebas
 let ultimoTipo = 'web', ocupada = false, cita = null, abierta = false;
+/* filtro antibots: Cloudflare Turnstile (casi siempre invisible). Si TS_KEY está vacío, no se usa. */
+const TS_KEY = '';
+let tsToken = null, tsId = null;
+function filtroAntibots(){
+  if (!TS_KEY || tsId !== null || prueba) return;
+  const caja = document.createElement('div'); caja.id = 'tsCaja'; caja.className = 'ts-caja'; $('charla').before(caja);
+  const pintar = () => { tsId = turnstile.render(caja, {sitekey: TS_KEY, size: 'flexible', appearance: 'interaction-only', language: 'es',
+    callback: tok => { tsToken = tok; }, 'expired-callback': () => { tsToken = null; }, 'error-callback': () => { tsToken = null; }}); };
+  if (window.turnstile) return pintar();
+  const s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true; s.onload = pintar; document.head.append(s);
+}
+const nuevoToken = () => { tsToken = null; if (tsId !== null && window.turnstile) turnstile.reset(tsId); };
 const TIPOS = {web: 'una página web', asistente: 'un asistente con IA', auto: 'una automatización'};
 const guardado = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const sesion = (() => { let s = guardado('sofia-sesion'); if (!s) { s = (crypto.randomUUID ? crypto.randomUUID() : 's' + Date.now().toString(36) + Math.random().toString(36).slice(2)); try { localStorage.setItem('sofia-sesion', s); } catch (e) {} } return s; })();
@@ -1195,7 +1208,8 @@ function formularioRespaldo(){
     e.preventDefault(); const boton = f.querySelector('button'); boton.disabled = true;
     try {
       const r = await fetch(SOFIA + '/formulario', {method: 'POST', headers: {'content-type': 'application/json'},
-        body: JSON.stringify({sesion, prueba, nombre: $('rNom').value, contacto: $('rCon').value, necesidad: $('rNec').value, negocio: nombre !== 'tu negocio' ? nombre : ''})});
+        body: JSON.stringify({sesion, prueba, turnstile: tsToken || undefined, nombre: $('rNom').value, contacto: $('rCon').value, necesidad: $('rNec').value, negocio: nombre !== 'tu negocio' ? nombre : ''})});
+      nuevoToken();
       if (!r.ok) throw 0;
       const j = await r.json(); cita = j.cita || null; f.remove();
       di('¡Listo! Frank ya tiene tus datos y te escribe en menos de 24 horas.', false); sugerencias([]);
@@ -1209,9 +1223,10 @@ let enviar = async function (texto, saludo){
   const burbuja = di('', false); burbuja.innerHTML = '<span class="escribe" aria-label="Sofía está escribiendo"><b></b><b></b><b></b></span>';
   try {
     const r = await fetch(SOFIA + '/chat', {method: 'POST', headers: {'content-type': 'application/json'},
-      body: JSON.stringify({sesion, texto, prueba, saludo: saludo || undefined, contexto: nombre !== 'tu negocio' ? {negocio: nombre, tipo: TIPOS[ultimoTipo]} : {}})});
+      body: JSON.stringify({sesion, texto, prueba, turnstile: tsToken || undefined, saludo: saludo || undefined, contexto: nombre !== 'tu negocio' ? {negocio: nombre, tipo: TIPOS[ultimoTipo]} : {}})});
     const j = await r.json();
     burbuja.textContent = j.respuesta || 'Se me enredó el hilo. ¿Me lo repites?';
+    if (tsToken || j.verificar) nuevoToken();   // cada token sirve una sola vez
     if (j.cita) cita = j.cita;
     if (j.caida) formularioRespaldo();
   } catch (e) {
@@ -1222,7 +1237,7 @@ let enviar = async function (texto, saludo){
 };
 let saludoPendiente = null;   // el saludo de Sofía se guarda junto con el primer mensaje del cliente
 async function abrirSofia(saludo, chips){
-  $('recep').hidden = false;
+  $('recep').hidden = false; filtroAntibots();
   if (abierta) return; abierta = true; $('msjs').innerHTML = '';
   let previos = null;
   try { previos = await fetch(`${SOFIA}/historial?sesion=${encodeURIComponent(sesion)}`).then(r => r.json()); } catch (e) {}
