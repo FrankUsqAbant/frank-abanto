@@ -24,6 +24,7 @@ const html = await (await fetch(BASE + '/')).text();
 const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
 const hrefs = [...new Set([...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]))];
 for (const a of hrefs) {
+  if (a.includes('${')) continue;   // plantillas del código (carrusel), no son enlaces
   if (a.startsWith('#')) { if (a.length > 1) ok(ids.has(a.slice(1)), `ancla ${a}`); continue; }
   if (/^(mailto|tel):/.test(a)) { ok(/^(mailto:[^@]+@[^@]+|tel:\+?\d{6,})/.test(a), `${a}`); continue; }
   if (/fonts\.(googleapis|gstatic)/.test(a)) continue;
@@ -46,7 +47,7 @@ for (const [nombreDisp, disp] of [['móvil', devices['Pixel 7']], ['escritorio',
   await pag.goto(BASE + '/', { waitUntil: 'load' }); await pag.waitForTimeout(3500);
   // menú: cada enlace interno lleva a una sección que existe y queda en pantalla
   const anclas = await pag.$$eval('header a[href^="#"], nav a[href^="#"]', (as) => as.map((a) => a.getAttribute('href')).filter((x) => x.length > 1));
-  for (const a of [...new Set(anclas)]) { const vis = await pag.evaluate((s) => { const el = document.querySelector(s); if (!el) return false; el.scrollIntoView(); const r = el.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }, a); ok(vis, `${nombreDisp} · menú ${a} lleva a su sección`); }
+  for (const a of [...new Set(anclas)]) { const vis = await pag.evaluate((s) => { const el = document.querySelector(s); if (!el) return false; el.scrollIntoView({ behavior: 'instant' }); const r = el.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }, a); ok(vis, `${nombreDisp} · menú ${a} lleva a su sección`); }
   // las 3 muestras del probador
   for (const tipo of ['web', 'asistente', 'auto']) {
     await pag.locator('#neg').scrollIntoViewIfNeeded(); await pag.locator('#neg').fill('Ferretería Sol');
