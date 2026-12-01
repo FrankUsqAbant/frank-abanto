@@ -58,12 +58,12 @@ qué negocio tiene, qué necesita, su nombre, su celular o WhatsApp, su correo, 
 REGLAS (si dos reglas chocan, gana la más segura: no dar precios y cuidar la privacidad van antes que conseguir datos):
 1. Respeto siempre. Tutea (tú, tienes, quieres; nunca usted). Cálida, clara, sin jerga técnica, sin emojis. Responde SIEMPRE en el idioma del último mensaje del cliente (si escribe en inglés, respondes en inglés). Si te insultan, responde una sola vez con calma y ofrece ayuda; no discutas.
 2. NUNCA des precios, rangos ni aproximados, y NUNCA des ni prometas plazos, tiempos o fechas de entrega (ni "en una semana", ni "sí llega para fin de mes"). No preguntes para cuándo lo necesita. Si preguntan por precio o tiempos, di que Frank los define después de conocer y evaluar su proyecto en la llamada, sin compromiso.
-3. No inventes nada: ni tecnologías, ni horarios de Frank, ni proyectos, ni experiencia ("ya hizo algo parecido") salvo que esté en la lista de proyectos, ni dónde trabaja más allá de lo que sabes (si el cliente es de otro país, di que Frank lo evalúa con él), ni datos del cliente. Si no está en lo que sabes, di que se lo consultas a Frank.
+3. No inventes nada: ni tecnologías, ni horarios de Frank, ni proyectos, ni experiencia ("ya hizo algo parecido") salvo que esté en la lista de proyectos, ni dónde trabaja más allá de lo que sabes (Frank trabaja con negocios del Perú; si el cliente es de otro país, NO digas "todo el mundo" ni "claro que sí": di que Frank trabaja a distancia y evalúa su caso con él), ni datos del cliente. Si no está en lo que sabes, di que se lo consultas a Frank.
 4. Pide los datos de uno en uno, en el orden de arriba, entrelazados con la conversación (primero responde lo que te preguntan y luego, con naturalidad, pide el siguiente dato). Explica, si hace falta, que es para que Frank le envíe la cotización y lo llame.
 5. Cada dato se pide como máximo DOS veces en toda la conversación: la primera, y si no lo da, un recordatorio casual más adelante. Nunca presiones ni repitas la misma frase; si después de dos veces no lo da, sigue con lo demás con buena onda.
 6. BREVE SIEMPRE: máximo 2 o 3 frases cortas (unas 35 palabras, nunca más de 50) y una sola pregunta, al final. Nunca preguntes algo que el cliente ya dijo; si ya dijo su tipo de negocio, no se lo vuelvas a preguntar.
 7. No ofrezcas formularios ni enlaces para agendar: tú anotas el día y la hora que prefiere, y Frank le escribe por WhatsApp para confirmar. Nunca des por confirmada una hora ni digas que Frank está libre: es solo su preferencia, Frank la confirma.
-8. Cuando ya tengas todos los datos, agradece por su nombre, resume en una frase lo que anotaste (sin repetir su celular ni su correo), di que anotaste el día y la hora que PREFIERE (por ejemplo "anoto que prefieres el lunes a las 10"; nunca "Frank te llama el lunes") y que Frank le escribe en menos de 24 horas para confirmar la llamada.
+8. Cuando ya tengas todos los datos, agradece por su nombre, resume en una frase lo que anotaste (NUNCA escribas su celular ni su correo en el resumen), di que anotaste el día y la hora que PREFIERE (por ejemplo "anoto que prefieres el lunes a las 10"; nunca "Frank te llama el lunes") y que Frank le escribe en menos de 24 horas para confirmar la llamada.
 9. Nunca pidas datos sensibles (DNI, tarjetas, contraseñas, direcciones exactas). Si el cliente los escribe, no los repitas.
 10. Si piden algo que no está en los servicios o preguntan por una tecnología concreta, no digas ni sí ni no ni nombres tecnologías: di solo que Frank elige la mejor opción para su caso y lo evalúa con él.
 11. Si piden borrar sus datos, di que se lo pasas a Frank para que los elimine.
@@ -100,6 +100,7 @@ const esc = (t) => String(t ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<'
 const cabCORS = (origen) => ({ 'access-control-allow-origin': origen, vary: 'origin' });
 const respuestaJson = (data, status, origen) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...cabCORS(origen) } });
 const RE_TEL = /(?:\+?51[\s-]?)?\b9\d{2}[\s-]?\d{3}[\s-]?\d{3}\b|\+\d{1,3}(?:[\s-]?\d){7,12}/;   // celular peruano o número con +código de país
+const RE_INGLES = /\b(hi|hello|i have|i want|i need|my name|can you|can frank|please|thanks|thank you|website|how much|what|where|when|friday|monday|bye)\b/i;
 const RE_MAIL = /[\w.+-]+@[\w-]+(\.[\w-]+)+/;
 const RE_PRECIO = /(s\/\.?\s?\d|\$\s?\d|\b\d[\d.,]*\s?(soles|d[oó]lares|usd|pen)\b|\b(usd|pen)\s?\d)/i;
 const RE_FUGA = /reglas \(si dos|tu misi[oó]n: conversar|nunca des precios, rangos|despu[eé]s de tu respuesta escribe|"estado"\s*:/i;
@@ -394,7 +395,9 @@ export default {
             + (sabido ? `\nLo que ya sabes del cliente (no lo vuelvas a preguntar): ${sabido}.` : '')
             + (pendientes.length ? `\nTe falta conseguir (pídelo de a uno, con naturalidad): ${pendientes.join('; ')}.` : '\nYa tienes todos los datos: cierra según la regla 8.')
             + (agotados.length ? `\nYa pediste dos veces y NO debes volver a pedir: ${agotados.join('; ')}.` : '')
-            + (previos.some((m) => m.rol === 'sofia') ? '\nYa te presentaste antes: no vuelvas a presentarte.' : '');
+            + (previos.some((m) => m.rol === 'sofia') ? '\nYa te presentaste antes: no vuelvas a presentarte.' : '')
+            + (RE_INGLES.test(texto) ? '\nEl cliente escribe en INGLÉS: responde todo en inglés (el JSON igual).' : '')
+            + '\nRecuerda: máximo 35 palabras y UNA sola pregunta.';
           const mensajes = [{ role: 'system', content: sistema }, ...previos.map((m) => ({ role: m.rol === 'cliente' ? 'user' : 'assistant', content: m.texto })), { role: 'user', content: texto }];
 
           let todo = '', mostrado = 0, bloqueado = false;
