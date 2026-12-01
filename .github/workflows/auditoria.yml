@@ -14,7 +14,8 @@ jobs:
         with:
           node-version: 20
       - run: npm i --no-save playwright@1.48.2 @axe-core/playwright@4.10.1 lighthouse@12.2.1 sharp@0.33.5
-      - run: npx playwright install --with-deps chromium
+      - if: ${{ hashFiles('.github/solo-sofia') == '' }}
+        run: npx playwright install --with-deps chromium
       - run: mkdir -p out
       - name: Rama a medir (.github/rama.txt; vacio = sitio publicado)
         env:
@@ -33,6 +34,7 @@ jobs:
           fi
       # Lighthouse a veces falla al grabar la carga (NO_NAVSTART): se repite hasta 3 veces
       - name: Lighthouse movil
+        if: ${{ hashFiles('.github/solo-sofia') == '' }}
         run: |
           for i in 1 2 3; do
             npx lighthouse "$URL" --quiet --chrome-flags="--headless=new --no-sandbox" --output=json --output-path=out/lh-mobile.json || true
@@ -40,22 +42,29 @@ jobs:
             echo "Lighthouse fallo al medir, repito"
           done
       - name: Lighthouse escritorio
+        if: ${{ hashFiles('.github/solo-sofia') == '' }}
         run: |
           for i in 1 2 3; do
             npx lighthouse "$URL" --preset=desktop --quiet --chrome-flags="--headless=new --no-sandbox" --output=json --output-path=out/lh-desktop.json || true
             node -e "process.exit(require('./out/lh-desktop.json').runtimeError ? 1 : 0)" && break
             echo "Lighthouse fallo al medir, repito"
           done
-      - run: node .github/auditoria.mjs
+      - if: ${{ hashFiles('.github/solo-sofia') == '' }}
+        run: node .github/auditoria.mjs
       - name: Probador
+        if: ${{ hashFiles('.github/solo-sofia') == '' }}
         run: if [ -f sitio/probador.html ] || grep -q 'id="probador"' sitio/index.html 2>/dev/null || [[ "$URL" == https://* ]]; then node .github/probador.mjs; fi
       - name: Extra (responsive, conexion lenta, accesibilidad)
+        if: ${{ hashFiles('.github/solo-sofia') == '' }}
         run: node .github/extra.mjs
       - name: Filtro antibots
+        if: ${{ hashFiles('.github/solo-sofia') == '' }}
         run: node .github/turnstile.mjs || true
       - name: Carga del sitio en vivo (para comparar)
+        if: ${{ hashFiles('.github/solo-sofia') == '' }}
         run: URL=https://frank-abanto.pages.dev/ SOLO_CARGA=1 node .github/rendimiento.mjs > out/carga-produccion.txt || true
       - name: Rendimiento (carga y scroll)
+        if: ${{ hashFiles('.github/solo-sofia') == '' }}
         run: node .github/rendimiento.mjs || true
       - name: Latencia de Sofia (actual y prueba)
         run: |

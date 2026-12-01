@@ -8,7 +8,7 @@ const sesion = 'lat' + Date.now().toString(36) + Math.random().toString(36).slic
 const lineas = [`== Latencia de Sofía · ${BASE}`];
 const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
 for (const texto of frases) {
-  const t0 = Date.now(); let primera = 0, respuesta = '', estado = '';
+  const t0 = Date.now(); let primera = 0, respuesta = '', estado = '', ficha = null;
   const r = await fetch(BASE + '/chat', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://frank-abanto.pages.dev' },
     body: JSON.stringify({ sesion, texto, prueba: true, clave: CLAVE }) });
   if ((r.headers.get('content-type') || '').includes('event-stream')) {
@@ -20,12 +20,12 @@ for (const texto of frases) {
         const l = buf.slice(0, i).trim(); buf = buf.slice(i + 2); if (!l.startsWith('data:')) continue;
         const ev = JSON.parse(l.slice(5));
         if ((ev.t === 'texto' || ev.t === 'reemplazar') && !primera) primera = Date.now() - t0;
-        if (ev.t === 'texto') respuesta += ev.d; if (ev.t === 'reemplazar') respuesta = ev.d; if (ev.t === 'fin') estado = ev.estado || (ev.caida ? 'CAIDA' : '');
+        if (ev.t === 'texto') respuesta += ev.d; if (ev.t === 'reemplazar') respuesta = ev.d; if (ev.t === 'fin') { estado = ev.estado || (ev.caida ? 'CAIDA' : ''); ficha = ev.depurar || null; }
       }
     }
   } else { const j = await r.json(); respuesta = j.respuesta || JSON.stringify(j); estado = j.estado || ''; primera = Date.now() - t0; }
   const total = Date.now() - t0;
-  lineas.push(`  ${String(primera).padStart(5)} ms 1ª palabra · ${String(total).padStart(5)} ms total · [${estado}] C: ${texto}\n        S: ${respuesta.replace(/\s+/g, ' ').slice(0, 220)}`);
+  lineas.push(`  ${String(primera).padStart(5)} ms 1ª palabra · ${String(total).padStart(5)} ms total · [${estado}] C: ${texto}\n        S: ${respuesta.replace(/\s+/g, ' ').slice(0, 220)}${ficha ? '\n        anotado: ' + JSON.stringify(ficha) : ''}`);
   await pausa(6500);   // freno: 10 por minuto
 }
 fs.mkdirSync('out', { recursive: true }); fs.appendFileSync('out/latencia.txt', lineas.join('\n') + '\n\n'); console.log(lineas.join('\n'));
