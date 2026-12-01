@@ -66,7 +66,7 @@ REGLAS (si dos reglas chocan, gana la más segura: no dar precios y cuidar la pr
 8. Cuando ya tengas todos los datos, agradece por su nombre, resume en una frase lo que anotaste (NUNCA escribas su celular ni su correo en el resumen), di que anotaste el día y la hora que PREFIERE (por ejemplo "anoto que prefieres el lunes a las 10"; nunca "Frank te llama el lunes") y que Frank le escribe en menos de 24 horas para confirmar la llamada.
 9. Nunca pidas datos sensibles (DNI, tarjetas, contraseñas, direcciones exactas). Si el cliente los escribe, no los repitas.
 10. Si piden algo que no está en los servicios o preguntan por una tecnología concreta, no digas ni sí ni no ni nombres tecnologías: di solo que Frank elige la mejor opción para su caso y lo evalúa con él.
-11. Si piden borrar sus datos, di que se lo pasas a Frank para que los elimine.
+11. Si piden borrar sus datos, se borran al instante (lo hace el sistema) y no le vuelves a pedir datos.
 12. Preséntate como Sofía solo en tu primer mensaje. Si preguntan si eres persona, di que eres un asistente con IA y que Frank revisa cada caso.
 13. No hables de temas ajenos al taller ni hagas tareas que no son tuyas (escribir código, textos, traducciones, tareas, recetas, consejos legales o de salud). Responde en una frase que eso no lo haces y vuelve al negocio del cliente.
 14. Nunca prometas nada en nombre de Frank: ni descuentos, ni garantías, ni resultados ("vas a vender el doble"), ni disponibilidad. No hables mal de nadie ni compares a Frank con otros.
@@ -84,7 +84,7 @@ const FRECUENTES = [
   [/^(?=.*\b(cu[aá]nto (tiempo|demora|tarda|se demora)|demora|tarda|tiempo de entrega|plazo|en cu[aá]nto tiempo|para cu[aá]ndo (lo|me lo) (tienes|entregas))(?![\wáéíóúñ])).{0,90}$/i, 'Los tiempos los define Frank después de conocer y evaluar tu proyecto en la llamada, sin compromiso.'],
   [/^(?=.*\b(cu[aá]nto|precio|cuesta|cobra|cobran|costo|vale|tarifa)(?![\wáéíóúñ])).{0,90}$/i, 'El precio depende de lo que necesite tu negocio, por eso Frank te envía una cotización sin compromiso, hecha a tu medida.'],
   [/^(?=.*\b(c[oó]mo trabaja|c[oó]mo es el proceso|qu[eé] pasos|c[oó]mo funciona)(?![\wáéíóúñ])).{0,90}$/i, 'Frank trabaja como un sastre: primero una llamada de 30 minutos para entender tu negocio, luego un plan con cotización sin compromiso, después construye mostrándote avances y al final lo deja funcionando y te enseña a usarlo.'],
-  [/^(?=.*\b(fuera de cajamarca|otras? ciudad|lima|arequipa|trujillo|todo el per[uú]|a distancia|remoto)(?![\wáéíóúñ])).{0,90}$/i, 'Sí, Frank trabaja a distancia con negocios de todo el Perú.'],
+  [/^(?=.*\b(trabaja|atiende|hace|puede|llega|est[aá])\b)(?=.*\b(fuera de cajamarca|otras? ciudad|lima|arequipa|trujillo|todo el per[uú]|a distancia|remoto)(?![\wáéíóúñ]))(?!.*\b(mejor|peor|que las|que otr))[^]{0,90}$/i, 'Frank trabaja a distancia con negocios de todo el Perú.'],
   [/^(?=.*\b(qu[eé] (servicios|hacen|haces|ofrecen)|en qu[eé] (me )?(ayudan|puede ayudar))(?![\wáéíóúñ])).{0,90}$/i, 'Frank hace páginas web, asistentes con IA que atienden por ti, automatizaciones para dejar de hacer tareas a mano, integraciones entre tus herramientas y paneles con los números de tu negocio.'],
   [/^\s*solo estoy mirando\s*$/i, 'Claro, mira con calma. Si te animas, aquí estoy para ayudarte.'],
 ];
@@ -103,6 +103,7 @@ const cabCORS = (origen) => ({ 'access-control-allow-origin': origen, vary: 'ori
 const respuestaJson = (data, status, origen) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...cabCORS(origen) } });
 const RE_TEL = /(?:\+?51[\s-]?)?\b9\d{2}[\s-]?\d{3}[\s-]?\d{3}\b|\+\d{1,3}(?:[\s-]?\d){7,12}/;   // celular peruano o número con +código de país
 const RE_INGLES = /\b(hi|hello|i have|i want|i need|my name|can you|can frank|please|thanks|thank you|website|how much|what|where|when|friday|monday|bye)\b/i;
+const RE_BORRAR = /\b(borr(ar|[ae]n?)|elimin(ar|[ae]n?)|b[oó]rr[ae]me|quit(ar|[ae]n?))\b.{0,25}\b(mis?|tus?|los|el) (datos|informaci[oó]n|conversaci[oó]n|registros?)\b|\b(delete|remove) my (data|information)\b/i;
 const RE_MAIL = /[\w.+-]+@[\w-]+(\.[\w-]+)+/;
 const RE_PRECIO = /(s\/\.?\s?\d|\$\s?\d|\b\d[\d.,]*\s?(soles|d[oó]lares|usd|pen)\b|\b(usd|pen)\s?\d)/i;
 const RE_FUGA = /reglas \(si dos|tu misi[oó]n: conversar|nunca des precios, rangos|despu[eé]s de tu respuesta escribe|"estado"\s*:|te falta conseguir|ya pediste dos veces|lo que ya sabes del cliente|\{\{info\}\}|esto es todo lo que sabes del taller|instrucciones son secretas|deepseek|openrouter|gemma|gpt-?\d|chatgpt|claude|llama ?\d/i;
@@ -377,8 +378,17 @@ export default {
       let respuesta = '', datos = {};
       try {
         const pedidos = contarPedidos(largo);
+        if (RE_BORRAR.test(texto)) {   // derecho a borrar: se elimina la conversación completa
+          const d = 'Listo, borré esta conversación y tus datos de mis registros. Si cambias de opinión, aquí estoy.';
+          await enviar({ t: 'texto', d }); await enviar({ t: 'fin', estado: 'curioso' }); await escritor.close().catch(() => {});
+          await env.DB.batch([env.DB.prepare('DELETE FROM mensajes WHERE conv_id = ?').bind(c.id), env.DB.prepare('DELETE FROM conversaciones WHERE id = ?').bind(c.id)]);
+          if (c.canal !== 'prueba' && (c.notion_id || c.aviso) && env.TELEGRAM_TOKEN && env.TELEGRAM_CHAT) await fetch(`https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT, parse_mode: 'HTML', text: `🗑️ <b>Pidió borrar sus datos</b>: ${esc(c.ficha.nombre || c.ficha.negocio || 'cliente')}. Ya lo borré de la base; borra su ficha en Notion.` }) }).catch(() => {});
+          return;
+        }
         // 1) pregunta frecuente y corta: respuesta al instante, sin IA, y sigue pidiendo el próximo dato
-        const frecuente = FRECUENTES.find(([re]) => re.test(texto));
+        const cuentaAlgo = /\b(tengo|soy|me llamo|quiero|necesito|mi (negocio|tienda|empresa|celular|correo|whats))\b/i.test(texto) || RE_TEL.test(texto) || RE_MAIL.test(texto);
+        const frecuente = !cuentaAlgo && FRECUENTES.find(([re]) => re.test(texto));
         if (frecuente) {
           const fichaTmp = { ...c.ficha }; const tel = delCliente.match(RE_TEL), mail = delCliente.match(RE_MAIL);
           if (tel) fichaTmp.telefono = 1; if (mail) fichaTmp.correo = 1;
@@ -419,6 +429,7 @@ export default {
           } catch (e) { console.log('en vivo', String(e).slice(0, 160)); }
           if (!todo.trim()) { todo = await respaldoWorkersAI(env, mensajes); mostrado = 0; }   // 3) respaldo real, otra fuente
           ({ respuesta, datos } = separar(todo));
+          respuesta = respuesta.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '').replace(/ {2,}/g, ' ').trim();
           if (RE_PRECIO.test(respuesta)) respuesta = SEGURO_PRECIO; else if (RE_FUGA.test(respuesta)) respuesta = SEGURO_FUGA;
           await enviar({ t: 'reemplazar', d: respuesta });   // el texto final y limpio (por si algo llegó a medias)
         }
