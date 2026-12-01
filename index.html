@@ -754,7 +754,8 @@ function crearBordado(o){
   }
   const arrancar = () => { if (!raf && visible) raf = requestAnimationFrame(cuadro); };
   addEventListener('scroll-quieto', arrancar);
-  zona.addEventListener('pointermove', e => { const r = zona.getBoundingClientRect(); raton.x = e.clientX - r.left; raton.y = e.clientY - r.top; raton.dentro = true; lento = false; cuentaLenta = 0; arrancar(); });
+  zona.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return;   // en celular el dedo que hace scroll no debe deshacer las puntadas (se veía como un parpadeo)
+    const r = zona.getBoundingClientRect(); raton.x = e.clientX - r.left; raton.y = e.clientY - r.top; raton.dentro = true; lento = false; cuentaLenta = 0; arrancar(); });
   zona.addEventListener('pointerleave', () => { raton.x = raton.y = -9999; raton.dentro = false; arrancar(); });
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; arrancar(); }).observe(zona);
   let espera, ancho = innerWidth;
