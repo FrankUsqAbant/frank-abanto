@@ -1179,7 +1179,7 @@ let tsToken = null, tsId = null;
 function filtroAntibots(){
   if (!TS_KEY || tsId !== null || prueba) return;
   const caja = document.createElement('div'); caja.id = 'tsCaja'; caja.className = 'ts-caja'; $('charla').before(caja);
-  const pintar = () => { tsId = turnstile.render(caja, {sitekey: TS_KEY, size: 'flexible', appearance: 'interaction-only', language: 'es',
+  const pintar = () => { tsId = turnstile.render(caja, {sitekey: TS_KEY, size: 'flexible', appearance: 'interaction-only', language: 'es', theme: 'dark',
     callback: tok => { tsToken = tok; }, 'expired-callback': () => { tsToken = null; }, 'error-callback': () => { tsToken = null; }}); };
   if (window.turnstile) return pintar();
   const s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true; s.onload = pintar; document.head.append(s);
@@ -1227,6 +1227,7 @@ let enviar = async function (texto, saludo){
     const j = await r.json();
     burbuja.textContent = j.respuesta || 'Se me enredó el hilo. ¿Me lo repites?';
     if (tsToken || j.verificar) nuevoToken();   // cada token sirve una sola vez
+    if (j.verificar) { $('txt').value = texto; burbuja.textContent = 'Marca la casilla de verificación de abajo y vuelve a pulsar Enviar.'; }
     if (j.cita) cita = j.cita;
     if (j.caida) formularioRespaldo();
   } catch (e) {
