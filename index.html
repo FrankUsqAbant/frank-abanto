@@ -1048,7 +1048,7 @@ function coser(){
   d += ` L ${x} ${h}`;
   trazo.setAttribute('d', d); guia.setAttribute('d', d);
   largo = trazo.getTotalLength(); trazo.style.strokeDasharray = largo;
-  puntos = []; for (let i = 0; i <= 600; i++) { const p = trazo.getPointAtLength(largo * i / 600); puntos.push([p.x, p.y]); }
+  puntos = []; for (let i = 0; i <= 120; i++) { const p = trazo.getPointAtLength(largo * i / 120); puntos.push([p.x, p.y]); }
   const pr = document.getElementById('proyectos');
   pos = {mani: arriba(mani), maniH: mani.offsetHeight, cuerpo: arriba(cuerpo), cuerpoH: h, hablemos: arriba(document.getElementById('hablemos')), proy: arriba(pr), proyH: pr.offsetHeight};
 }
@@ -1064,7 +1064,8 @@ function alDesplazar(){
   }
   const prog = quieto ? 1 : Math.max(0, Math.min(1, (vh * .62 - (pos.cuerpo - y)) / pos.cuerpoH));
   trazo.style.strokeDashoffset = largo * (1 - prog);                          // hilo
-  const pt = puntos[Math.round(prog * 600)] || [0, 0]; aguja.setAttribute('cx', pt[0]); aguja.setAttribute('cy', pt[1]);
+  const f = prog * 120, i = Math.min(119, Math.floor(f)), a = puntos[i] || [0, 0], b = puntos[i + 1] || a, k = f - i;   // entre dos puntos guardados
+  aguja.setAttribute('cx', a[0] + (b[0] - a[0]) * k); aguja.setAttribute('cy', a[1] + (b[1] - a[1]) * k);
   const fin = pos.hablemos - y, prTop = pos.proy - y, prBot = prTop + pos.proyH;   // el flotante no tapa los controles del carrusel
   // en móvil tapa el texto que se lee: aparece solo al subir (la persona busca algo) y se esconde al bajar (está leyendo)
   const baja = y > yPrevio + 4, sube = y < yPrevio - 4; if (baja || sube) { leyendo = baja; yPrevio = y; }
@@ -1072,7 +1073,7 @@ function alDesplazar(){
 }
 let yPrevio = scrollY, leyendo = true; const movil = matchMedia('(max-width:860px)');
 addEventListener('scroll', () => { if (!pend) { pend = true; requestAnimationFrame(alDesplazar); } }, {passive: true});
-let pendC = 0; const recoser = () => { if (!pendC) pendC = requestAnimationFrame(() => { pendC = 0; coser(); alDesplazar(); }); };
+let pendC = 0; const recoser = () => { clearTimeout(pendC); pendC = setTimeout(() => { coser(); alDesplazar(); }, 200); };   // solo cuando la página deja de cambiar de alto
 addEventListener('resize', recoser); addEventListener('load', recoser);
 new ResizeObserver(recoser).observe(cuerpo);                                 // el probador y el carrusel cambian de alto: el hilo se vuelve a coser
 coser(); alDesplazar();
