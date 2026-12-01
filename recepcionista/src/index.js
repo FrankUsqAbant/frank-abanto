@@ -11,11 +11,12 @@
 const ORIGENES = [/^https:\/\/([a-z0-9-]+\.)?frank-abanto\.pages\.dev$/, /^http:\/\/localhost(:\d+)?$/];
 const MAX_HIST = 14, MAX_CHARS = 600, MAX_MSJ_SESION = 80, MIN_INACTIVA = 15;
 // datos que Sofía debe conseguir (en este orden) y cómo se llaman al hablar
-const DATOS = [['negocio', 'qué negocio tiene'], ['necesidad', 'qué necesita resolver'], ['plazo', 'para cuándo lo necesita'], ['nombre', 'su nombre'],
+const DATOS = [['negocio', 'qué negocio tiene (basta el tipo, por ejemplo "pastelería"; no hace falta el nombre comercial)'], ['necesidad', 'qué necesita resolver'], ['plazo', 'para cuándo lo necesita'], ['nombre', 'su nombre'],
   ['telefono', 'su celular o WhatsApp'], ['correo', 'su correo'], ['horario', 'qué día y a qué hora prefiere que Frank lo llame']];
 const ESENCIALES = ['necesidad', 'nombre', 'telefono', 'correo'];
 // cómo reconocer, en lo que dijo Sofía, que ya pidió cada dato (para no pedirlo más de 2 veces)
-const PEDIDO = { nombre: /(c[oó]mo te llamas|tu nombre)/i, telefono: /(celular|whats ?app|n[uú]mero)/i, correo: /(correo|e-?mail)/i,
+const PEDIDO = { negocio: /(c[oó]mo se llama tu|qu[eé] (tipo de )?negocio|nombre de tu (negocio|empresa|tienda|pasteler[ií]a|local))/i,
+  necesidad: /(qu[eé] te gustar[ií]a (resolver|lograr|mejorar)|qu[eé] necesitas)/i, nombre: /(c[oó]mo te llamas|tu nombre)/i, telefono: /(celular|whats ?app|n[uú]mero)/i, correo: /(correo|e-?mail)/i,
   horario: /(qu[eé] d[ií]a|a qu[eé] hora|horario)/i, plazo: /(para cu[aá]ndo|qu[eé] fecha|plazo)/i };
 
 // ---------- lo que sabe Sofía: la página de Notion de Frank (caché compartida 10 min; respaldo fijo si Notion no responde) ----------
@@ -70,6 +71,7 @@ REGLAS (si dos reglas chocan, gana la más segura: no dar precios y cuidar la pr
 
 Después de tu respuesta escribe una línea con ### y debajo SOLO este JSON con lo que sabes (null si no lo sabes):
 {"negocio":null,"rubro":null,"necesidad":null,"plazo":null,"nombre":null,"horario":null,"estado":"curioso","despedida":false}
+"negocio" es el tipo de negocio que mencionó (por ejemplo "pastelería"); no esperes un nombre comercial. Escribe SIEMPRE este JSON, en todas tus respuestas, con todo lo que sabes hasta ahora.
 estado: "curioso" (solo mira), "interesado" (tiene una necesidad concreta) o "spam" (abuso o nada que ver).
 despedida: true solo si el cliente se está despidiendo o dio la conversación por terminada.`;
 
@@ -385,7 +387,7 @@ export default {
         }
         actualizarFicha(c, datos, delCliente);
         await guardar(env, c, [...(saludo ? [['sofia', saludo]] : []), ['cliente', texto], ['sofia', respuesta]]);
-        await enviar({ t: 'fin', estado: c.estado });
+        await enviar({ t: 'fin', estado: c.estado, ...(c.canal === 'prueba' ? { depurar: c.ficha } : {}) });   // en pruebas: qué va anotando
       } catch (e) {
         console.log('chat', String(e).slice(0, 200));
         await enviar({ t: 'fin', caida: true, d: 'Se me enredó el hilo. Déjame tus datos y Frank te escribe.' });
