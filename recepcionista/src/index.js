@@ -224,13 +224,35 @@ async function avisar(env, c, esActualizacion) {
   if (!r.ok) console.log('telegram', r.status, (await r.text()).slice(0, 200));
   return r.ok;
 }
+// al cerrar: una IA relee TODA la conversación y completa la ficha (así no se pierde nada aunque el cliente se vaya a la mitad)
+async function extraerFicha(env, todos) {
+  const charla = todos.map((m) => `${m.rol === 'cliente' ? 'Cliente' : 'Sofía'}: ${m.texto}`).join('\n').slice(-12000);
+  const pedido = [{ role: 'system', content: 'Extrae los datos que el CLIENTE dio en esta conversación. Responde SOLO un JSON con estas claves (null si no lo dijo): {"negocio":null,"rubro":null,"necesidad":null,"plazo":null,"nombre":null,"horario":null}. "negocio" es el tipo de negocio (por ejemplo "pastelería"). "horario" es el día y la hora que prefiere para la llamada. No inventes nada.' },
+    { role: 'user', content: charla }];
+  let txt = '';
+  try {
+    if (env.OPENROUTER_KEY) {
+      const r = await fetch('https://openrouter.ai/api/v1/chat/completions', { method: 'POST', signal: AbortSignal.timeout(20000),
+        headers: { authorization: `Bearer ${env.OPENROUTER_KEY}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ model: env.MODELO || 'deepseek/deepseek-v4-flash', messages: pedido, max_tokens: 300, temperature: 0, reasoning: { enabled: false }, response_format: { type: 'json_object' } }) });
+      txt = (await r.json())?.choices?.[0]?.message?.content || '';
+    }
+    if (!txt) txt = await respaldoWorkersAI(env, pedido);
+    const m = txt.match(/\{[\s\S]*\}/); return m ? JSON.parse(m[0]) : {};
+  } catch (e) { console.log('extraer', String(e).slice(0, 160)); return {}; }
+}
 async function cerrarConversaciones(env) {
   const limite = new Date(Date.now() - MIN_INACTIVA * 60000).toISOString(), hace3 = new Date(Date.now() - 3 * 86400000).toISOString();
   const { results } = await env.DB.prepare(`SELECT * FROM conversaciones WHERE canal <> 'prueba' AND actualizada > ?1
     AND (aviso_hora IS NULL OR aviso_hora < actualizada) AND (cerrada = 1 OR actualizada < ?2) LIMIT 10`).bind(hace3, limite).all();
   for (const fila of results || []) {
-    const c = { ...fila, ficha: JSON.parse(fila.ficha || '{}') }, f = c.ficha;
-    if (f.necesidad || f.telefono || f.correo) c.notion_id = await fichaNotion(env, c, await historial(env, c.id, 200));
+    const c = { ...fila, ficha: JSON.parse(fila.ficha || '{}') }, f = c.ficha, todos = await historial(env, c.id, 200);
+    if (todos.some((m) => m.rol === 'cliente')) {   // completar la ficha con lo que el cliente dijo en toda la conversación
+      const x = await extraerFicha(env, todos);
+      for (const k of ['negocio', 'rubro', 'necesidad', 'plazo', 'nombre', 'horario']) if (typeof x[k] === 'string' && x[k].trim() && x[k].toLowerCase() !== 'null') f[k] = x[k].trim().slice(0, 200);
+      await env.DB.prepare('UPDATE conversaciones SET ficha = ? WHERE id = ?').bind(JSON.stringify(f), c.id).run();
+    }
+    if (f.necesidad || f.telefono || f.correo) c.notion_id = await fichaNotion(env, c, todos);
     const h = huella(f);
     if ((f.telefono || f.correo) && h !== c.aviso && (await avisar(env, c, !!c.aviso))) c.aviso = h;
     await env.DB.prepare('UPDATE conversaciones SET notion_id = ?, aviso = ?, aviso_hora = ? WHERE id = ?').bind(c.notion_id || null, c.aviso || null, ahora(), c.id).run();
