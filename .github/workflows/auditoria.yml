@@ -66,6 +66,17 @@ jobs:
       - name: Carga del sitio en vivo (para comparar)
         if: ${{ hashFiles('.github/solo-sofia') == '' }}
         run: URL=https://frank-abanto.pages.dev/ SOLO_CARGA=1 node .github/rendimiento.mjs > out/carga-produccion.txt || true
+      - name: Comparar en la misma maquina (publicado vs medido, alternando)
+        if: ${{ hashFiles('.github/solo-sofia') == '' && env.URL != 'https://frank-abanto.pages.dev/' }}
+        run: |
+          for i in 1 2 3; do
+            for U in https://frank-abanto.pages.dev/ "$URL"; do
+              npx lighthouse "$U" --quiet --only-categories=performance --chrome-flags="--headless=new --no-sandbox" --output=json --output-path=out/cmp.json >/dev/null 2>&1 || true
+              node -e "const j=require('./out/cmp.json');const a=j.audits;console.log('$i '+'$U'.padEnd(44)+' nota '+Math.round(j.categories.performance.score*100)+' · bloqueo '+a['total-blocking-time'].displayValue+' · CLS '+a['cumulative-layout-shift'].displayValue+' · maquina '+j.environment.benchmarkIndex)" | tee -a out/comparar.txt
+            done
+          done
+          for U in https://frank-abanto.pages.dev/ "$URL"; do echo "== scroll $U" >> out/comparar.txt; URL=$U SOLO_TAL=1 node .github/rendimiento.mjs | grep 'tal cual' >> out/comparar.txt || true; done
+          cat out/comparar.txt
       - name: Rendimiento (carga y scroll)
         if: ${{ hashFiles('.github/solo-sofia') == '' }}
         run: node .github/rendimiento.mjs || true
