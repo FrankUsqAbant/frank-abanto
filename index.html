@@ -1069,9 +1069,10 @@ function alDesplazar(){
   const fin = pos.hablemos - y, prTop = pos.proy - y, prBot = prTop + pos.proyH;   // el flotante no tapa los controles del carrusel
   // en móvil tapa el texto que se lee: aparece solo al subir (la persona busca algo) y se esconde al bajar (está leyendo)
   const baja = y > yPrevio + 4, sube = y < yPrevio - 4; if (baja || sube) { leyendo = baja; yPrevio = y; }
-  flota.classList.toggle('ver', y > vh * .9 && fin > vh * .7 && !(prTop < vh && prBot > 0) && !(movil.matches && leyendo));
+  flota.classList.toggle('ver', y > vh * .9 && fin > vh * .7 && !(prTop < vh && prBot > 0) && !enProb && !(movil.matches && leyendo));
 }
 let yPrevio = scrollY, leyendo = true; const movil = matchMedia('(max-width:860px)');
+let enProb = false; new IntersectionObserver(([e]) => { enProb = e.isIntersecting; alDesplazar(); }).observe(document.getElementById('probador'));   // el flotante lleva al probador: no aparece encima de él ni de Sofía
 addEventListener('scroll', () => { if (!pend) { pend = true; requestAnimationFrame(alDesplazar); } }, {passive: true});
 let pendC = 0; const recoser = () => { clearTimeout(pendC); pendC = setTimeout(() => { coser(); alDesplazar(); }, 200); };   // solo cuando la página deja de cambiar de alto
 addEventListener('resize', recoser); addEventListener('load', recoser);
