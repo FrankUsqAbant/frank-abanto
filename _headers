@@ -7,7 +7,7 @@
 /frank-avatar.webp
   Cache-Control: public, max-age=604800, immutable
 
-/og-image.png
+/og-image.jpg
   Cache-Control: public, max-age=604800
 
 /*.svg

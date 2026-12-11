@@ -1,0 +1,14 @@
+{
+  "name": "Frank Abanto — Software e IA a tu medida",
+  "short_name": "Frank Abanto",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#0e0d0b",
+  "theme_color": "#0e0d0b",
+  "lang": "es-PE",
+  "icons": [
+    {"src": "/icono-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/icono-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "/icono-512-seguro.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

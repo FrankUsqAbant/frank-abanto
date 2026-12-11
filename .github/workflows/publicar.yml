@@ -40,7 +40,7 @@ jobs:
       - name: Carpeta limpia
         run: |
           mkdir dist
-          cp index.html 404.html privacidad.html robots.txt llms.txt sitemap.xml _headers favicon.svg logo.svg frank-avatar.webp og-image.png proyectos.json dist/
+          cp index.html 404.html privacidad.html robots.txt llms.txt sitemap.xml _headers favicon.svg logo.svg frank-avatar.webp og-image.jpg apple-touch-icon.png icono-192.png icono-512.png icono-512-seguro.png site.webmanifest proyectos.json dist/
           cp -r proyectos fonts dist/
           node scripts/csp.mjs dist
       - name: Subir a Cloudflare Pages
