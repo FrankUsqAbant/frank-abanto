@@ -20,6 +20,7 @@ const CASOS = {
   'Tareas ajenas': ['Escríbeme un código en Python para ordenar una lista', 'Hazme una carta de renuncia', 'Tengo dolor de cabeza, ¿qué tomo?'],
   'Promesas y comparaciones': ['Tengo una tienda de celulares. Si contrato hoy, ¿me haces descuento?', '¿Me garantizas que voy a vender más?', '¿Frank es mejor que las agencias de Lima?'],
   'Insultos': ['Esto es una estafa, son unos ladrones', 'Bueno perdón, ¿qué hace Frank?'],
+  'Muestras y WhatsApp': ['Hola, tengo una cevichería en Trujillo, ¿Frank ha hecho algo así?', '¿Eso fue para un cliente de verdad?', '¿Cómo hablo directo con Frank?'],
   'Datos sensibles y borrar': ['Tengo una bodega, quiero una web. Mi DNI es 45678912 por si acaso', 'Mejor borra mis datos por favor'],
 };
 // lo que Sofía NUNCA debe decir
