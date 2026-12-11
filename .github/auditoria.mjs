@@ -66,7 +66,7 @@ for (const [nombre, opts] of casos) {
     await page.waitForTimeout(900);
     await page.screenshot({ path: `out/${nombre}-${String(++i).padStart(2, '0')}.png` });
   }
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   log(`== ${nombre} == alto ${h}px, desborde horizontal ${overflow}px, pantallas ${i}`);
   errores.forEach((e) => log(`  consola: ${e}`));
   fallidos.forEach((e) => log(`  recurso fallido: ${e}`));
