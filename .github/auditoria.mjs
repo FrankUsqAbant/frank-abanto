@@ -80,6 +80,11 @@ for (const [nombre, opts] of casos) {
   const sube = await flota(vh * 1.5), baja = await flota(vh * 2.2);
   await flota(vh * 1.6); await page.screenshot({ path: `out/${nombre}-flota-al-subir.png` });
   log(`  flotante: al subir ${sube ? 'visible' : 'oculto'}, al bajar ${baja ? 'visible' : 'oculto'}`);
+  // sobre el probador (formulario, muestra y Sofía) el flotante no debe aparecer, ni al subir; en servicios y proceso sí (al subir)
+  const zona = async (sel, dy) => { const t = await page.evaluate((s) => document.querySelector(s).getBoundingClientRect().top + scrollY, sel); await flota(t + dy + 300); return flota(t + dy); };
+  const enProb = [await zona('#probador', 100), await zona('#probador', 500)], enServ = await zona('#servicios', 200), enProc = await zona('#proceso', 200);
+  await flota((await page.evaluate(() => document.querySelector('#probador').getBoundingClientRect().top + scrollY)) + 400); await page.screenshot({ path: `out/${nombre}-flota-probador.png` });
+  log(`  flotante sobre el probador: ${enProb.some(Boolean) ? 'VISIBLE (MAL)' : 'oculto (bien)'} · en servicios: ${enServ ? 'visible' : 'oculto'} · en proceso: ${enProc ? 'visible' : 'oculto'}`);
   if (nombre !== 'movil-reducido') {
     const axe = await new AxeBuilder({ page }).analyze();
     for (const v of axe.violations) log(`  axe [${v.impact}] ${v.id}: ${v.help} (${v.nodes.length})`);
