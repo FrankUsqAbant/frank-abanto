@@ -45,7 +45,7 @@ jobs:
           node scripts/csp.mjs dist
       - name: Subir a Cloudflare Pages
         if: env.CLOUDFLARE_API_TOKEN != ''
-        run: npx -y wrangler@4 pages deploy dist --project-name frank-abanto --branch main --commit-dirty=true
+        run: npx -y wrangler@4 pages deploy dist --project-name frank-abanto --branch ${{ github.ref_name }} --commit-dirty=true
       - name: Aviso si falta la llave
         if: env.CLOUDFLARE_API_TOKEN == ''
         run: echo "::warning::Falta el secreto CLOUDFLARE_API_TOKEN; no se publico."
