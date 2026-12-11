@@ -424,11 +424,12 @@ body::after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;opa
 .probador .recep .msjs{display:flex;flex-direction:column;gap:9px}
 .probador .recep .burbuja{background:#2a2722;color:var(--papel);box-shadow:none}
 .probador .recep .burbuja.mio{background:var(--hilo);color:var(--tinta)}
-.probador .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.probador .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;min-height:44px}
 .probador .chips button,.probador .chips a{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid #4a463e;background:transparent;color:var(--papel);font:500 14px var(--sans);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
 .probador .chips button:hover,.probador .chips a:hover{border-color:var(--papel)}
 .probador .nota{margin-top:14px;color:#a39d92;line-height:1.6}
-.probador .recep .msjs{max-height:340px;overflow-y:auto;padding-right:4px}
+.probador .recep .msjs{height:clamp(200px,36vh,340px);overflow-y:auto;padding-right:4px}
+.probador .recep .espera{margin:auto 0;color:#8f897e;font-size:14px;line-height:1.6;text-align:center;padding:0 12px}
 .probador .charla{display:flex;gap:8px;margin-top:14px;position:relative}
 .probador .charla input{flex:1;min-width:0;min-height:48px;background:#0e0d0b;border:1.5px solid #3a362f;border-radius:999px;color:var(--papel);font:400 15px var(--sans);padding:0 18px}
 .probador .charla input:focus{outline:0;border-color:var(--hilo)}
@@ -565,9 +566,9 @@ body::after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;opa
           </div>
         </div>
 
-        <div class="recep" id="recep" hidden>
+        <div class="recep" id="recep">
           <div class="quien"><i aria-hidden="true">S</i><span class="mono">Sofía · asistente del taller</span></div>
-          <div class="msjs" id="msjs" role="log" aria-live="polite" aria-label="Conversación con Sofía"></div>
+          <div class="msjs" id="msjs" role="log" aria-live="polite" aria-label="Conversación con Sofía"><p class="espera">Aquí te atiendo yo. Cose tu muestra arriba o escríbeme directamente.</p></div>
           <p class="sr" id="estadoPb" role="status"></p>
           <div class="chips" id="chips"></div>
           <form class="charla" id="charla" autocomplete="off">
@@ -1301,6 +1302,7 @@ function recepcionista(){
   abrirSofia(`Hola, soy Sofía, la asistente del taller de Frank (un asistente con IA). ¿Te lo hago de verdad? Cuéntame un poco de ${nombre}: ¿qué te gustaría resolver con ${TIPOS[ultimoTipo]}?`,
     ['Sí, quiero cotizar', '¿Cómo trabaja Frank?', 'Solo estoy mirando']);
 }
+$('txt').addEventListener('focus', () => { if (!abierta) abrirSofia('Hola, soy Sofía, la asistente del taller de Frank (un asistente con IA). ¿Qué negocio tienes y qué te gustaría resolver?', ['Quiero una página web', 'Quiero un asistente con IA', 'Quiero automatizar algo']); });
 $('charla').addEventListener('submit', e => { e.preventDefault(); const s = saludoPendiente; saludoPendiente = null; enviar($('txt').value, s); });
 const enviarChip = enviar; enviar = (t, s) => { if (saludoPendiente && !s) { s = saludoPendiente; saludoPendiente = null; } return enviarChip(t, s); };
 
@@ -1309,7 +1311,7 @@ $('pbForm').addEventListener('submit', async e => {
   const n = ++corrida, btn = $('coser');
   nombre = $('neg').value.trim() || 'Panadería Luna';
   const tipo = new FormData($('pbForm')).get('tipo'), R = RUBROS.find(x => x.re.test(nombre)) || GENERICO;
-  ultimoTipo = tipo; btn.disabled = true; $('recep').hidden = true; $('puntadas').innerHTML = '';
+  ultimoTipo = tipo; btn.disabled = true; $('puntadas').innerHTML = '';
   $('nombreTxt').textContent = nombre; $('cabDer').textContent = 'muestra ' + String(++cuenta).padStart(2, '0');
   $('muestra').innerHTML = htmlMuestra(tipo, R);
   if (innerWidth < 861) $('pbTela').scrollIntoView({behavior: quieto ? 'auto' : 'smooth', block: 'start'});
