@@ -65,6 +65,29 @@ h1,h2,h3{text-wrap:balance}p,li{text-wrap:pretty}   /* sin palabras sueltas al f
 .nav nav a{text-decoration:none;opacity:.75}
 .nav nav a:hover{opacity:1}
 .nav .pill{border:1px solid currentColor;border-radius:999px;padding:10px 18px;font-size:13px;font-weight:600;text-decoration:none}
+.acciones-nav{display:flex;align-items:center;gap:10px}
+.btn-menu{display:none;width:44px;height:44px;border-radius:50%;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;
+  flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
+.btn-menu i{display:block;width:16px;height:1.5px;background:currentColor;border-radius:2px}
+.btn-menu i+i{width:11px;margin-left:5px}
+/* la hoja del menú: un retazo de papel que baja, con su costura punteada */
+.menu-movil{position:fixed;inset:0 0 auto 0;width:100%;max-width:none;max-height:none;margin:0;border:0;padding:18px var(--lado) 30px;
+  background:var(--papel);color:var(--tinta);border-radius:0 0 22px 22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.7)}
+.menu-movil::after{content:"";position:absolute;left:var(--lado);right:var(--lado);bottom:12px;border-top:1.5px dashed var(--hilo);opacity:.7}
+.menu-movil::backdrop{background:rgba(14,13,11,.62)}
+.menu-movil[open]{animation:mm-baja .42s cubic-bezier(.2,.7,.2,1)}
+.menu-movil[open]::backdrop{animation:mm-velo .42s ease}
+@keyframes mm-baja{from{transform:translateY(-104%)}}
+@keyframes mm-velo{from{opacity:0}}
+.mm-cab{display:flex;align-items:center;justify-content:space-between;color:var(--gris-claro);margin-bottom:6px}
+.mm-cerrar{width:44px;height:44px;border-radius:50%;border:1px solid #cfcac1;background:transparent;color:var(--tinta);font-size:16px;cursor:pointer}
+.menu-movil nav{display:flex;flex-direction:column}
+.menu-movil nav a{display:flex;align-items:baseline;gap:16px;min-height:56px;padding:6px 0;text-decoration:none;
+  font:italic 400 clamp(38px,11vw,54px)/1.05 var(--serif);border-bottom:1px solid #e2ded6}
+.menu-movil nav a:last-child{border-bottom:0}
+.menu-movil nav a .mono{font-style:normal;color:var(--hilo);transform:translateY(-.5em)}
+.menu-movil nav a:active{color:var(--hilo)}
+html.menu-abierto{overflow:hidden}
 
 /* ---------- 1 · hero bordado ---------- */
 .hero{position:relative;height:100svh;min-height:640px;display:flex;flex-direction:column;justify-content:flex-end;
@@ -283,6 +306,7 @@ body::after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;opa
 /* ---------- móvil ---------- */
 @media (max-width:860px){
   .nav nav,.pista-cursor{display:none}
+  .btn-menu{display:inline-flex}
   .hero{min-height:600px}
   .hero .gran{font-size:29vw;line-height:.84;white-space:normal}
   .hero .gran .st{display:block}
@@ -312,6 +336,7 @@ body::after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;opa
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
+  .menu-movil[open],.menu-movil[open]::backdrop{animation:none}
   .sube{opacity:1;transform:none;transition:none}
   .manifiesto .w{opacity:1}
   .visor,#telon{display:none}
@@ -449,7 +474,7 @@ body::after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;opa
 
 /* celulares muy chicos: firma y boton en una sola linea */
 .firma,.nav .pill{white-space:nowrap}
-@media (max-width:380px){.nav .firma{font-size:21px}.nav .pill{padding:10px 13px}.marca-nav{gap:8px}}
+@media (max-width:380px){.nav .firma{font-size:21px}.nav .pill{padding:10px 13px}.marca-nav{gap:8px}.acciones-nav{gap:8px}}
 /* celular en horizontal: el titular cabe en la altura y no tapa el encabezado */
 @media (orientation:landscape) and (max-height:520px) and (max-width:960px){.hero{min-height:440px}.hero .pre{font-size:clamp(18px,6vh,30px)}.hero .gran{font-size:21vh;white-space:nowrap}.hero .gran .st{display:inline}}
 /* Sofía: formulario de respaldo cuando la IA no responde */
@@ -471,8 +496,20 @@ body::after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;opa
 <header class="nav">
   <a class="marca-nav" href="#inicio" aria-label="Frank Abanto - Inicio"><img src="logo.svg" alt="" width="32" height="32" class="logo-nav"><span class="firma">Frank Abanto</span></a>
   <nav aria-label="Principal"><a href="#servicios">Servicios</a><a href="#probador">Pruébate</a><a href="#proceso">Proceso</a><a href="#proyectos">Proyectos</a></nav>
-  <a class="pill" href="#probador" data-recep>Escríbeme ↗</a>
+  <div class="acciones-nav">
+    <button class="btn-menu" id="btnMenu" type="button" aria-haspopup="dialog" aria-controls="menuMovil" aria-label="Abrir menú"><i></i><i></i></button>
+    <a class="pill" href="#probador" data-recep>Escríbeme ↗</a>
+  </div>
 </header>
+<dialog class="menu-movil" id="menuMovil" aria-label="Menú">
+  <div class="mm-cab"><span class="mono">Secciones</span><button class="mm-cerrar" type="button" aria-label="Cerrar menú">✕</button></div>
+  <nav aria-label="Secciones">
+    <a href="#servicios"><span class="mono">01</span>Servicios</a>
+    <a href="#probador"><span class="mono">02</span>Pruébate</a>
+    <a href="#proceso"><span class="mono">03</span>Proceso</a>
+    <a href="#proyectos"><span class="mono">04</span>Proyectos</a>
+  </nav>
+</dialog>
 <div class="visor" id="visor" aria-hidden="true">
   <div class="v"><i class="b t"></i><i class="b l1"></i><i class="b l2"></i><i class="b bt"></i></div>
   <div class="v"><p class="c">¿Tienen stock en talla 41?</p><p class="c r">Sí, quedan 2 pares ✓</p><p class="c z">¡Sepárame uno!</p></div>
@@ -1196,6 +1233,23 @@ async function vida(tipo, R, n){
     $('aviso').classList.add('ver');
   }
 }
+
+/* menú en celular: abrir, cerrar (✕, Esc o tocando fuera) y bajar suave a la sección */
+(() => {
+  const dlg = document.getElementById('menuMovil'), btn = document.getElementById('btnMenu');
+  if (!dlg || !dlg.showModal) return;
+  const cerrar = () => { if (dlg.open) dlg.close(); };
+  btn.addEventListener('click', () => { document.documentElement.classList.add('menu-abierto'); dlg.showModal(); btn.setAttribute('aria-expanded', 'true'); });
+  dlg.addEventListener('close', () => { document.documentElement.classList.remove('menu-abierto'); btn.setAttribute('aria-expanded', 'false'); });
+  dlg.querySelector('.mm-cerrar').addEventListener('click', cerrar);
+  dlg.addEventListener('click', e => { if (e.target === dlg) { const r = dlg.getBoundingClientRect(); if (e.clientY > r.bottom || e.clientY < r.top) cerrar(); } });
+  dlg.querySelectorAll('nav a').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault(); const destino = document.querySelector(a.getAttribute('href'));
+    dlg.close(); btn.blur();
+    if (destino) requestAnimationFrame(() => destino.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'}));
+  }));
+  btn.setAttribute('aria-expanded', 'false');
+})();
 
 /* Sofía, la asistente del taller (IA en Cloudflare: recepcionista-frank). Cada persona tiene una sesión guardada en su navegador:
    si vuelve, Sofía la recuerda. Si la IA no responde, aparece un formulario simple para que igual deje sus datos. */
