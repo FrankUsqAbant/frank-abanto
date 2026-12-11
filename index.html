@@ -475,6 +475,7 @@ body::after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;opa
 /* celulares muy chicos: firma y boton en una sola linea */
 .firma,.nav .pill{white-space:nowrap}
 @media (max-width:380px){.nav .firma{font-size:21px}.nav .pill{padding:10px 13px}.marca-nav{gap:8px}.acciones-nav{gap:8px}}
+@media (max-width:359px){.nav .firma{font-size:18px}.marca-nav{gap:7px}.logo-nav{width:28px;height:28px}.acciones-nav{gap:6px}.nav .pill{padding:10px 11px;font-size:12.5px}.nav .pill .flecha{display:none}}   /* celulares de 320: logo, menú y Escríbeme caben sin salirse */
 /* celular en horizontal: el titular cabe en la altura y no tapa el encabezado */
 @media (orientation:landscape) and (max-height:520px) and (max-width:960px){.hero{min-height:440px}.hero .pre{font-size:clamp(18px,6vh,30px)}.hero .gran{font-size:21vh;white-space:nowrap}.hero .gran .st{display:inline}}
 /* Sofía: formulario de respaldo cuando la IA no responde */
@@ -498,7 +499,7 @@ body::after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;opa
   <nav aria-label="Principal"><a href="#servicios">Servicios</a><a href="#probador">Pruébate</a><a href="#proceso">Proceso</a><a href="#proyectos">Proyectos</a></nav>
   <div class="acciones-nav">
     <button class="btn-menu" id="btnMenu" type="button" aria-haspopup="dialog" aria-controls="menuMovil" aria-label="Abrir menú"><i></i><i></i></button>
-    <a class="pill" href="#probador" data-recep>Escríbeme ↗</a>
+    <a class="pill" href="#probador" data-recep>Escríbeme<span class="flecha"> ↗</span></a>
   </div>
 </header>
 <dialog class="menu-movil" id="menuMovil" aria-label="Menú">
