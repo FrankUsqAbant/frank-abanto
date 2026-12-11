@@ -4,11 +4,10 @@
 
 ## Servicios
 - Páginas web: que el negocio aparezca en Google y le escriban, sin depender solo de las redes sociales.
-- Asistentes y chatbots con IA que responden con la información real del negocio.
+- Asistentes con IA que atienden a los clientes al instante, también fuera de horario, con la información real del negocio.
 - Automatización de procesos: dejar de copiar y pegar datos entre hojas, correos y sistemas.
 - Integraciones entre herramientas (APIs) para que la información viva en un solo lugar.
 - Dashboards con los números del negocio en una pantalla.
-- Atención al cliente con IA, también fuera de horario.
 
 ## Cómo trabaja
 1. Medir: una llamada de 30 minutos para entender el negocio.
@@ -20,10 +19,12 @@
 - [Chavez Originals](https://chavez-originals.pages.dev): tienda de calzado en Cajamarca con catálogo administrable y pedidos por WhatsApp.
 - [Hostal Aguilar](https://hostal-aguilar.pages.dev): hospedaje en Cajamarca con reservas por WhatsApp y panel de administración.
 - [JIRÉH Panadería y Pastelería](https://jireh-pasteleria.pages.dev): catálogo de tortas con «Arma tu torta» y pedidos por WhatsApp.
+- Muestras de diseño para cafeterías, cevicherías, tiendas, clínicas, estudios e inmobiliarias: se ven en la sección Proyectos del sitio.
 - Más proyectos y laboratorio: [GitHub de Frank](https://github.com/FrankUsqAbant)
 
 ## Contacto
 - Sitio y asistente Sofía (responde al instante): https://frank-abanto.pages.dev
+- WhatsApp: https://wa.me/51975713580 (+51 975 713 580)
 - Correo: usquizafranquer@gmail.com
 - LinkedIn: https://www.linkedin.com/in/frankabanto
 - Instagram: https://www.instagram.com/abanto.dev
