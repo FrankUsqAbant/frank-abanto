@@ -32,6 +32,9 @@ jobs:
           else
             echo "URL=https://frank-abanto.pages.dev/" >> $GITHUB_ENV
           fi
+      - name: Revision de diseno (8 tamanos)
+        if: ${{ hashFiles('.github/revision.mjs') != '' }}
+        run: node .github/revision.mjs || true
       # Lighthouse a veces falla al grabar la carga (NO_NAVSTART): se repite hasta 3 veces
       - name: Lighthouse movil
         if: ${{ hashFiles('.github/solo-sofia') == '' }}
