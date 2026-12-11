@@ -48,6 +48,7 @@ a{color:inherit}
 img{display:block;max-width:100%}
 :focus-visible{outline:2px solid var(--hilo);outline-offset:4px;border-radius:4px}
 .mono{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+h1,h2,h3{text-wrap:balance}p,li{text-wrap:pretty}   /* sin palabras sueltas al final de títulos y párrafos */
 
 /* ---------- navegación ---------- */
 .nav{position:absolute;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;justify-content:space-between;
@@ -124,9 +125,9 @@ section{position:relative}
 .lista .d{font-size:16px;line-height:1.5;color:#33302b;max-width:34ch}
 .lista .ej{margin-top:12px;font-family:var(--mono);font-size:11.5px;line-height:1.7;color:var(--gris-claro)}
 .lista .ej span{display:block}.lista .ej span::before{content:"→ ";color:var(--hilo)}
-.lista li::after{content:"";position:absolute;left:0;top:-1px;height:2px;width:0;background:var(--hilo);transition:width .6s cubic-bezier(.2,.7,.2,1)}
-.lista li:hover::after{width:100%}
-.lista li:hover h3{transform:translateX(18px);font-style:italic}
+.lista li::after{content:"";position:absolute;left:0;top:-1px;height:2px;width:100%;background:var(--hilo);transform:scaleX(0);transform-origin:left;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.lista li:hover::after,.lista li:focus-within::after{transform:none}
+.lista li:hover h3{transform:translateX(18px)}   /* sin cambio a cursiva: saltaba de golpe */
 .lista li:hover .n{color:var(--hilo)}
 .nota-serv{margin-top:34px;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;font-size:15px;color:var(--gris-claro)}
 .nota-serv a{color:var(--tinta);font-weight:600;text-underline-offset:5px}
@@ -202,6 +203,7 @@ section{position:relative}
 footer{background:var(--tinta);color:var(--gris);padding:36px var(--lado);display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;font-size:13px}
 footer .firma{color:var(--papel);font-size:30px}
 footer nav{display:flex;flex-wrap:wrap;gap:4px 18px}
+@media (max-width:600px){footer nav{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:0 18px}}   /* móvil: redes en una fila, secciones en otra, alineadas */
 
 /* seda viva del hero (WebGL) */
 #seda{position:absolute;inset:0;width:100%;height:100%;z-index:0}
@@ -354,6 +356,9 @@ body::after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;opa
 .probador .pb-tela::before{content:"";position:absolute;inset:10px;border:1.5px dashed rgba(14,13,11,.28);border-radius:4px;pointer-events:none}
 .probador .alfiler{position:absolute;left:50%;top:-7px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--hilo);box-shadow:inset 0 1px 2px rgba(14,13,11,.45);z-index:3}
 .probador .cab-tela{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--gris-claro);padding:6px 6px 0}
+.probador .cab-tela .mono,.etiqueta .mono{white-space:nowrap}
+@media (max-width:380px){.probador .cab-tela .mono,.etiqueta .mono{letter-spacing:.06em}}
+.probador .nota.mono{font-family:var(--sans);font-size:12px;letter-spacing:0;text-transform:none}   /* aviso legal: legible, no en mayúsculas espaciadas */
 .probador .nombre{position:relative;height:110px;display:grid;place-items:center;margin:2px 0 6px}
 .probador .nombre canvas{position:absolute;inset:0;width:100%;height:100%}
 .probador .nombre span{font-family:var(--serif);font-style:italic;font-size:64px;line-height:1;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
@@ -662,7 +667,7 @@ addEventListener('scroll', () => { desplazando = true; clearTimeout(tDespl); tDe
 /* ============ motor de bordado: convierte cualquier texto en puntadas ============ */
 function crearBordado(o){
   const {zona, cv} = o, ctx = cv.getContext('2d'), raton = {x: -9999, y: -9999, dentro: false};
-  let P = [], W = 0, H = 0, dpr = 1, t0 = 0, visible = false, raf = 0, minX = 0, maxX = 1, cy = 0, despiertas = 0; let previo = 0;
+  let P = [], W = 0, H = 0, dpr = 1, t0 = 0, parar = 0, visible = false, raf = 0, minX = 0, maxX = 1, cy = 0, despiertas = 0; let previo = 0;
 
   function preparar(){
     const r = zona.getBoundingClientRect();
@@ -689,7 +694,7 @@ function crearBordado(o){
       d: (tx - minX) / (maxX - minX || 1) * o.dura + Math.random() * o.dura * .25,   // se cose de izquierda a derecha
       rojo: Math.random() < .1, l: paso * (.75 + Math.random() * .5), b: .2 + Math.random() * .38, k: 0, z: 0
     }));
-    t0 = performance.now();
+    t0 = performance.now(); parar = t0 + o.dura * 1.3 + 16000;
   }
 
   const AX = Math.cos(-1.08), AY = Math.sin(-1.08), ALFA = [.4, .6, .82, 1], RAD = o.radio || 130, RAD2 = RAD * RAD, G = o.grosor || 1.15;
@@ -708,6 +713,7 @@ function crearBordado(o){
     // en calma (todo cosido, sin cursor) la luz barre despacio: ~14 cuadros por segundo bastan (los tonos cambian por escalones) y se ahorra el dibujado
     const calma = !raton.dentro && todas.length === P.length && P.length > 0 && despiertas === 0 && t > o.dura * 1.3;
     if (calma && lento) { raf = 0; return; }                              // equipo lento: queda cosido y quieto; el cursor lo despierta (ver pointermove)
+    if (calma && ahora > parar) { raf = 0; return; }                      // tras un barrido completo de luz queda quieto (ahorra batería); el cursor lo despierta
     if (calma && ahora - ultDib < 70) { raf = requestAnimationFrame(cuadro); return; }
     if (calma) { cuentaLenta = ahora - ultDib > 100 ? cuentaLenta + 1 : 0; if (cuentaLenta >= 10) { lento = true; raiz.dataset.bordado = 'quieto'; } }   // 10 dibujos seguidos que tardan >100 ms
     else cuentaLenta = 0;
@@ -756,7 +762,7 @@ function crearBordado(o){
   addEventListener('scroll-quieto', arrancar);
   zona.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return;   // en celular el dedo que hace scroll no debe deshacer las puntadas (se veía como un parpadeo)
     const r = zona.getBoundingClientRect(); raton.x = e.clientX - r.left; raton.y = e.clientY - r.top; raton.dentro = true; lento = false; cuentaLenta = 0; arrancar(); });
-  zona.addEventListener('pointerleave', () => { raton.x = raton.y = -9999; raton.dentro = false; arrancar(); });
+  zona.addEventListener('pointerleave', () => { raton.x = raton.y = -9999; raton.dentro = false; parar = performance.now() + 4000; arrancar(); });
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; arrancar(); }).observe(zona);
   let espera, ancho = innerWidth;
   addEventListener('resize', () => { if (innerWidth === ancho) return; ancho = innerWidth; clearTimeout(espera); espera = setTimeout(() => { preparar(); arrancar(); }, 180); });
