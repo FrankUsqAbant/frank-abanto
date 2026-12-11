@@ -685,12 +685,13 @@ function crearBordado(o){
           if (px[((y | 0) * W + (x | 0)) * 4 + 3] > 130) pts.push([x, y]);
       if (pts.length <= o.tope) break;
     }
-    minX = Infinity; maxX = -Infinity; let sy = 0;
-    for (const p of pts) { if (p[0] < minX) minX = p[0]; if (p[0] > maxX) maxX = p[0]; sy += p[1]; }
+    minX = Infinity; maxX = -Infinity; let sy = 0, minY = Infinity, maxY = -Infinity;
+    for (const p of pts) { if (p[0] < minX) minX = p[0]; if (p[0] > maxX) maxX = p[0]; if (p[1] < minY) minY = p[1]; if (p[1] > maxY) maxY = p[1]; sy += p[1]; }
+    const banda = Math.min(H * .4, (maxY - minY) * .35);   // las puntadas entran dentro de la franja del texto: no cruzan párrafos vecinos
     cy = sy / (pts.length || 1);
     const lejos = Math.min(700, W);
     P = pts.map(([tx, ty]) => ({
-      tx, ty, x: tx + lejos * .6 + Math.random() * lejos, y: ty + (Math.random() - .5) * H * .4, vx: -18 - Math.random() * 14, vy: 0,
+      tx, ty, x: tx + lejos * .6 + Math.random() * lejos, y: ty + (Math.random() - .5) * banda, vx: -18 - Math.random() * 14, vy: 0,
       d: (tx - minX) / (maxX - minX || 1) * o.dura + Math.random() * o.dura * .25,   // se cose de izquierda a derecha
       rojo: Math.random() < .1, l: paso * (.75 + Math.random() * .5), b: .2 + Math.random() * .38, k: 0, z: 0
     }));
