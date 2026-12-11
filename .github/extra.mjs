@@ -21,7 +21,7 @@ for (const [nombre, w, h, tactil] of tam) {
   await p.locator('#probador').scrollIntoViewIfNeeded(); await p.waitForTimeout(900);
   await p.screenshot({ path: `out/r-${id}-probador.png` });
   const d = await p.evaluate((tactil) => {
-    const ancho = document.documentElement.scrollWidth - innerWidth;
+    const ancho = document.documentElement.scrollWidth - document.documentElement.clientWidth;
     const chicos = tactil ? [...document.querySelectorAll('a,button,input,label')].filter((e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width && r.height && r.bottom > 0 && (r.width < 44 || r.height < 44) && cs.visibility !== 'hidden' && cs.opacity !== '0' && !(e.tagName === 'LABEL' && e.htmlFor) && !e.closest('[hidden]'); })
       .map((e) => (e.getAttribute('aria-label') || e.textContent || e.tagName).trim().slice(0, 22)) : [];
     const cortado = [...document.querySelectorAll('h1,h2,h3,p,a,button')].filter((e) => { if (e.closest('#lista-proy')) return false; const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1); }).map((e) => e.textContent.trim().slice(0, 22));

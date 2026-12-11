@@ -34,7 +34,7 @@ for (const [nombre, opts] of casos) {
       vistos: document.querySelectorAll('#muestra .ap.ver').length,
       total: document.querySelectorAll('#muestra .ap').length,
       boton: document.getElementById('coser').disabled,
-      desborde: document.documentElement.scrollWidth - innerWidth,
+      desborde: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     }));
     log(`${nombre} · ${neg} · ${tipo}: ${JSON.stringify(estado)}`);
     await page.locator((await page.locator('#pbTela').count()) ? '#pbTela' : '#tela').scrollIntoViewIfNeeded();
