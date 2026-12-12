@@ -248,8 +248,9 @@ section{position:relative}
 @media (max-width:420px){.cierre .btn{width:100%;justify-content:center;padding:18px 20px;font-size:16px}}
 footer{background:var(--tinta);color:var(--gris);padding:36px var(--lado);display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;font-size:13px}
 footer .firma{color:var(--papel);font-size:30px}
-footer nav{display:flex;flex-wrap:wrap;gap:4px 18px}
-@media (max-width:600px){footer nav{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:0 18px}}   /* móvil: redes en una fila, secciones en otra, alineadas */
+footer nav{display:flex;flex-wrap:wrap;gap:4px 40px}
+footer .grupo{display:flex;flex-wrap:wrap;gap:4px 18px}
+@media (max-width:600px){footer nav{flex-direction:column;gap:2px}footer .grupo{gap:0 16px}footer .grupo+.grupo{border-top:1px solid rgba(244,242,238,.08)}}   /* móvil: redes en un grupo, secciones en otro */
 
 /* seda viva del hero (WebGL) */
 #seda{position:absolute;inset:0;width:100%;height:100%;z-index:0}
@@ -729,7 +730,7 @@ body::after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;opa
 
 <footer>
   <a class="marca-nav" href="#inicio" aria-label="Frank Abanto - Inicio"><img src="logo.svg" alt="" width="30" height="30" class="logo-nav"><span class="firma">Frank Abanto</span></a>
-  <nav aria-label="Pie"><a href="https://wa.me/51975713580?text=Hola%20Frank%2C%20vengo%20de%20tu%20p%C3%A1gina%20y%20quiero%20hablar%20de%20mi%20negocio." target="_blank" rel="noopener noreferrer" data-wa>WhatsApp</a><a href="https://www.instagram.com/abanto.dev" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.linkedin.com/in/frankabanto" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/FrankUsqAbant" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/FrankUsqAbanto" target="_blank" rel="noopener noreferrer">X</a><a href="#servicios">Servicios</a><a href="#proyectos">Proyectos</a><a href="/privacidad">Privacidad</a></nav>
+  <nav aria-label="Pie"><span class="grupo"><a href="https://wa.me/51975713580?text=Hola%20Frank%2C%20vengo%20de%20tu%20p%C3%A1gina%20y%20quiero%20hablar%20de%20mi%20negocio." target="_blank" rel="noopener noreferrer" data-wa>WhatsApp</a><a href="https://www.instagram.com/abanto.dev" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.linkedin.com/in/frankabanto" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/FrankUsqAbant" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/FrankUsqAbanto" target="_blank" rel="noopener noreferrer">X</a></span><span class="grupo"><a href="#servicios">Servicios</a><a href="#proyectos">Proyectos</a><a href="/privacidad">Privacidad</a></span></nav>
   <span>© 2026 Frank Abanto · Cajamarca, Perú · Software e IA a tu medida</span>
 </footer>
 
