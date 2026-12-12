@@ -225,10 +225,13 @@ async function guardar(env, c, nuevos) {
   await env.DB.batch(ops);
 }
 
+// la hora solo vale si el cliente de verdad nombró un día o una hora (el modelo a veces la inventa)
+const RE_HORA = /(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|\bhoy\b|mañana|tarde|noche|mediod[ií]a|\d{1,2}\s?(am|pm|a\.?\s?m|p\.?\s?m|:\d\d|h\b|hrs?)|a las \d|cualquier (d[ií]a|hora|momento)|monday|tuesday|wednesday|thursday|friday|saturday|sunday|today|tomorrow|morning|afternoon|evening|\d{1,2}\s?o'?clock)/i;
 // el contacto y el estado los decide el código, no el modelo
 function actualizarFicha(c, datos, textoCliente) {
   const f = c.ficha;
   for (const k of ['negocio', 'rubro', 'necesidad', 'plazo', 'nombre', 'horario']) {
+    if (k === 'horario' && !RE_HORA.test(textoCliente)) continue;   // la hora solo si el cliente la dijo en este mensaje (si no, se queda la que ya dio)
     const v = datos[k]; if (typeof v === 'string' && v.trim() && v.trim().toLowerCase() !== 'null') f[k] = v.trim().slice(0, 200);
   }
   if (!f.negocio && f.rubro) f.negocio = f.rubro;
@@ -310,6 +313,7 @@ async function cerrarConversaciones(env) {
       const x = await extraerFicha(env, todos);
       const vale = (v) => typeof v === 'string' && v.trim() && v.trim().toLowerCase() !== 'null';
       for (const k of ['negocio', 'rubro', 'necesidad', 'plazo', 'nombre', 'horario']) if (vale(x[k])) f[k] = x[k].trim().slice(0, 200);
+      if (f.horario && !todos.some((m) => m.rol === 'cliente' && RE_HORA.test(m.texto))) delete f.horario;   // nunca una hora que el cliente no dijo
       // contacto con otro formato (por ejemplo un número de otro país): solo si el código no lo encontró
       if (!f.telefono && vale(x.telefono) && /\d{6,}/.test(x.telefono.replace(/\D/g, ''))) f.telefono = x.telefono.replace(/[^\d+]/g, '').slice(0, 20);
       if (!f.correo && vale(x.correo) && RE_MAIL.test(x.correo)) f.correo = x.correo.match(RE_MAIL)[0].toLowerCase();
@@ -483,6 +487,10 @@ export default {
           ({ respuesta, datos } = separar(todo));
           respuesta = respuesta.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '').replace(/ {2,}/g, ' ').trim();
           respuesta = suavizar(respuesta);
+          if (!RE_HORA.test(texto) && !largo.some((m) => m.rol === 'cliente' && RE_HORA.test(m.texto)) && /(anoto|anot[eé]|apunto)[^.!?]{0,40}(prefieres|te queda|para el|para las)[^.!?]*/i.test(respuesta)) {   // dijo una hora que el cliente nunca dio
+            respuesta = respuesta.replace(/[^.!?]*(anoto|anot[eé]|apunto)[^.!?]{0,40}(prefieres|te queda|para el|para las)[^.!?]*[.!?]?/i, '').replace(/[^.!?]*Frank te escribe en menos de 24 horas para confirmar[^.!?]*[.!?]?/i, '').trim();
+            respuesta = [respuesta, siguientePregunta(c.ficha, pedidos)].filter(Boolean).join(' ');
+          }
           if (!RE_INGLES.test(texto) && /\b(that'?s|my job|i can|your business|what (type|kind))\b/i.test(respuesta)) respuesta = SEGURO_FUGA;   // le escribieron en español: responde en español
           if (seguro(respuesta)) respuesta = [seguro(respuesta), siguientePregunta(c.ficha, pedidos)].filter(Boolean).join(' ');   // frase amable + el siguiente dato que falta
           else { const fYa = { ...c.ficha }; if (RE_TEL.test(delCliente)) fYa.telefono = 1; if (RE_MAIL.test(delCliente)) fYa.correo = 1; respuesta = sinRepetir(respuesta, fYa, pedidos); }
