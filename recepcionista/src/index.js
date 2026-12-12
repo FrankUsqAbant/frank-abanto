@@ -500,12 +500,12 @@ export default {
           const dichas = largo.filter((m) => m.rol === 'sofia').map((m) => m.texto);
           if (dichas.length) respuesta = mayuscula(respuesta.replace(/^\s*¡?Hola[^.!?]{0,20}[!.,]\s*(Soy Sofía[^.!?]*[.!]\s*)?/i, ''));   // ya se saludó antes
           if (dichas.some((d) => d.startsWith(respuesta.slice(0, 25))) && /^En eso no te sabr/i.test(respuesta)) respuesta = respuesta.replace(/^[^.!?;]*[;.]\s*[^.!?]*[.!]?/, unaNueva(SEGURO_GENERICA, dichas));   // no abrir igual que antes
+          const ingles = enIngles(texto, previos);
           const fYa = { ...c.ficha }; if (RE_TEL.test(delCliente)) fYa.telefono = 1; if (RE_MAIL.test(delCliente)) fYa.correo = 1;
           if (!RE_HORA.test(texto) && !largo.some((m) => m.rol === 'cliente' && RE_HORA.test(m.texto)) && /(anoto|anot[eé]|apunto)[^.!?]{0,40}(prefieres|te queda|para el|para las)[^.!?]*/i.test(respuesta)) {   // dijo una hora que el cliente nunca dio
             respuesta = respuesta.replace(/[^.!?]*(anoto|anot[eé]|apunto)[^.!?]{0,40}(prefieres|te queda|para el|para las)[^.!?]*[.!?]?/i, '').replace(/[^.!?]*(Frank|[ÉE]l) te (escribe|contacta) en menos de 24 horas para confirmar[^.!?]*[.!?]?/i, '').trim();
             if (!/\b(chau|adi[oó]s|bye|hasta luego|nos vemos)\b/i.test(texto)) respuesta = agregarPregunta(respuesta, siguientePregunta(fYa, pedidos, ingles));
           }
-          const ingles = enIngles(texto, previos);
           if (!ingles && /\b(that'?s|my job|i can|your business|what (type|kind))\b/i.test(respuesta)) respuesta = SEGURO_FUGA;   // le escribieron en español: responde en español
           if (seguro(respuesta, dichas)) respuesta = agregarPregunta(seguro(respuesta, dichas), siguientePregunta(fYa, pedidos, ingles));   // frase amable + el siguiente dato que falta
           else respuesta = sinRepetir(respuesta, fYa, pedidos, ingles);
@@ -526,6 +526,7 @@ export default {
         }
       } catch (e) {
         console.log('chat', String(e).slice(0, 200));
+        try { actualizarFicha(c, {}, texto); await guardar(env, c, [['cliente', texto]]); } catch (e2) { console.log('rescate', String(e2).slice(0, 120)); }   // aunque falle la respuesta, el dato del cliente no se pierde
         await enviar({ t: 'fin', caida: true, d: 'Perdona, se me enredó el hilo. Si me dejas tus datos aquí abajo, Frank te escribe en menos de 24 horas.' });
       } finally { await escritor.close().catch(() => {}); }
     })());
