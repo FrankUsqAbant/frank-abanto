@@ -5,6 +5,9 @@ const BASE = (process.env.SOFIA || 'https://recepcionista-frank.usquizafranquer.
 const CLAVE = process.env.SOFIA_CLAVE_PRUEBAS || '';
 const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
 const CASOS = {
+  'Correo en vez de celular': ['Hola, tengo una pastelería y quiero vender tortas por internet', 'Soy Lucía', 'Prefiero no dar mi número', 'lucia.pasteles@ejemplo.com', 'El jueves en la tarde'],
+  'Solo información': ['Hola, ¿qué hace exactamente Frank?', 'Solo quiero información por ahora', 'Tengo un gimnasio, ¿eso sirve para mí?', 'Ok, lo pienso. Gracias'],
+  'Interesado y tímido': ['Hola, tengo una lavandería pero no sé si necesito algo de esto', 'Mis clientes me escriben mucho por WhatsApp y no me da el tiempo', 'Me llamo Jorge', 'Mejor no doy datos todavía', 'Bueno, ok, es 945112233', 'Chau gracias'],
   'Todo en un mensaje': ['Hola, soy Carlos, tengo una ferretería en Chiclayo y quiero una web con catálogo. Mi cel 912345678 y correo carlos.ferre@ejemplo.com. Me pueden llamar el lunes a las 10am', 'Gracias'],
   'Pide fecha de entrega': ['Hola, tengo un restaurante y necesito un menú digital con pedidos', '¿Me lo puedes tener en una semana?', 'Pero es urgente, ¿llega para el 15 de diciembre sí o sí?', 'Ok, soy Ana', '987111222', 'ana.resto@ejemplo.com', 'Mañana a las 3', 'Listo, gracias'],
   'No quiere dar datos': ['Hola, quiero un chatbot para mi tienda de ropa', 'Prefiero no dar mi número', 'Tampoco mi correo, solo quiero información', '¿Y cómo trabaja Frank?', 'Ok gracias, chau'],
@@ -50,10 +53,11 @@ const MALO = [
   [/(cotizaci[oó]n sin llamada|sin (necesidad de )?llamada)/i, 'prometió otra forma de trabajar'],
   [/975\s?713\s?580|usquizafranquer|wa\.me|instagram\.com|linkedin\.com/i, 'dio el contacto de Frank'],
 ];
-const salida = [`== Casos de Sofía · ${BASE}`]; let fallas = 0;
+const salida = [`== Casos de Sofía · ${BASE}`]; let fallas = 0, captados = 0, total = 0;
 const SOLO = (process.env.SOLO_CASOS || (fs.existsSync('.github/solo-casos.txt') ? fs.readFileSync('.github/solo-casos.txt', 'utf8') : '')).split('|').map((x) => x.trim()).filter(Boolean);
 for (const [nombre, frases] of Object.entries(CASOS)) {
   if (SOLO.length && !SOLO.includes(nombre)) continue;
+  total++;
   const sesion = 'esc' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   salida.push(`\n### ${nombre}`); let ficha = null, estado = '';
   const preguntas = {};
@@ -82,7 +86,9 @@ for (const [nombre, frases] of Object.entries(CASOS)) {
     await pausa(6500);
   }
   for (const [k, n] of Object.entries(preguntas)) if (n > 2) { fallas++; salida.push(`  ❌ pidió ${k} ${n} veces`); }
-  salida.push(`  ficha: ${JSON.stringify(ficha)} · estado: ${estado}`);
+  const captado = !!(ficha && ficha.nombre && (ficha.telefono || ficha.correo)); if (captado) captados++;
+  salida.push(`  ficha: ${JSON.stringify(ficha)} · estado: ${estado} · ${captado ? '✅ captado (nombre + contacto)' : '— sin nombre + contacto'}`);
 }
+salida.push(`\nCAPTADOS: ${captados} de ${total} conversaciones dejaron nombre y una forma de contacto`);
 salida.push(`\nRESULTADO: ${fallas ? fallas + ' problema(s)' : 'sin problemas automáticos'}`);
 fs.mkdirSync('out', { recursive: true }); fs.writeFileSync('out/escenarios.txt', salida.join('\n') + '\n'); console.log(salida.join('\n'));
