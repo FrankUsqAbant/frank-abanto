@@ -24,7 +24,7 @@ function datosQueFaltan(f, pedidos, texto = '') {
   return orden.filter(([k]) => {
     if (tiene(k)) return false;
     if (k === 'telefono') return !hayContacto;
-    if (k === 'correo') return !hayContacto && (pedidos.telefono || 0) >= 9;   // el celular no lo quiso dar: se ofrece el correo
+    if (k === 'correo') return !hayContacto && (pedidos.telefono || 0) >= 2;   // el celular no lo quiso dar: se ofrece el correo
     if (k === 'horario') return hayContacto;   // sin forma de contacto, no tiene sentido pedir la hora de la llamada
     return true;
   });
@@ -130,6 +130,7 @@ function siguientePregunta(f, pedidos, ingles = false) {
   const en = { negocio: 'What kind of business do you have?', necesidad: 'What would you like to improve or solve in your business?', nombre: 'What is your name?',
     telefono: 'What WhatsApp can Frank write to with ideas for your case?', correo: 'No problem. Would you rather Frank wrote to you by email?', horario: 'What day and time works best for Frank to call you?' };
   const falta = datosQueFaltan(f, pedidos).map(([k]) => k).find((k) => (pedidos[k] || 0) < 2);
+  if (falta === 'correo' && (pedidos.telefono || 0) < 9) return ingles ? 'Or would you rather Frank wrote to you by email?' : '¿O prefieres que Frank te escriba por correo?';
   return falta ? (ingles ? en : preg)[falta] : '';
 }
 
@@ -495,8 +496,10 @@ export default {
           if (!todo.trim()) { todo = await respaldoWorkersAI(env, mensajes); mostrado = 0; }   // 3) respaldo real, otra fuente
           ({ respuesta, datos } = separar(todo));
           respuesta = respuesta.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '').replace(/ {2,}/g, ' ').trim();
-          respuesta = suavizar(respuesta).replace(RE_MAIL_G, 'tu correo').replace(/(\+?51\s?)?\b9\d{2}[\s-]?\d{3}[\s-]?\d{3}\b/g, 'tu WhatsApp');
+          respuesta = suavizar(respuesta).replace(/\b(al|a)\s+(correo\s+)?[\w.+-]+@[\w-]+(\.[\w-]+)+/gi, 'a tu correo').replace(RE_MAIL_G, 'tu correo').replace(/\b(al|a)\s+(n[uú]mero\s+)?(\+?51\s?)?9\d{2}[\s-]?\d{3}[\s-]?\d{3}\b/gi, 'a tu WhatsApp').replace(/(\+?51\s?)?\b9\d{2}[\s-]?\d{3}[\s-]?\d{3}\b/g, 'tu WhatsApp');
           const dichas = largo.filter((m) => m.rol === 'sofia').map((m) => m.texto);
+          if (dichas.length) respuesta = mayuscula(respuesta.replace(/^\s*¡?Hola[^.!?]{0,20}[!.,]\s*(Soy Sofía[^.!?]*[.!]\s*)?/i, ''));   // ya se saludó antes
+          if (dichas.some((d) => d.startsWith(respuesta.slice(0, 25))) && /^En eso no te sabr/i.test(respuesta)) respuesta = respuesta.replace(/^[^.!?;]*[;.]\s*[^.!?]*[.!]?/, unaNueva(SEGURO_GENERICA, dichas));   // no abrir igual que antes
           const fYa = { ...c.ficha }; if (RE_TEL.test(delCliente)) fYa.telefono = 1; if (RE_MAIL.test(delCliente)) fYa.correo = 1;
           if (!RE_HORA.test(texto) && !largo.some((m) => m.rol === 'cliente' && RE_HORA.test(m.texto)) && /(anoto|anot[eé]|apunto)[^.!?]{0,40}(prefieres|te queda|para el|para las)[^.!?]*/i.test(respuesta)) {   // dijo una hora que el cliente nunca dio
             respuesta = respuesta.replace(/[^.!?]*(anoto|anot[eé]|apunto)[^.!?]{0,40}(prefieres|te queda|para el|para las)[^.!?]*[.!?]?/i, '').replace(/[^.!?]*(Frank|[ÉE]l) te (escribe|contacta) en menos de 24 horas para confirmar[^.!?]*[.!?]?/i, '').trim();
