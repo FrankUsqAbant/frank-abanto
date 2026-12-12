@@ -25,7 +25,8 @@ function datosQueFaltan(f, pedidos, texto = '') {
     if (tiene(k)) return false;
     if (k === 'telefono') return !hayContacto;
     if (k === 'correo') return !hayContacto && (pedidos.telefono || 0) >= 2;   // el celular no lo quiso dar: se ofrece el correo
-    if (k === 'horario') return hayContacto;   // sin forma de contacto, no tiene sentido pedir la hora de la llamada
+    if (k === 'horario') return hayContacto;
+    if ((k === 'negocio' || k === 'necesidad') && hayContacto) return false;   // sin forma de contacto, no tiene sentido pedir la hora de la llamada
     return true;
   });
 }
@@ -140,12 +141,16 @@ const RE_PIDE_DATO = /(nombre|llamas|your name|whats ?app|celular|n[uú]mero|tel
 function unaPregunta(respuesta, f, pedidos, ingles, despedida) {
   const frases = respuesta.split(/(?<=[.!?])\s+/);
   const preguntas = frases.filter((o) => /\?\s*$/.test(o));
-  let cuerpo = frases.filter((o) => !/\?\s*$/.test(o)).join(' ').trim();
-  if (despedida) return cuerpo || respuesta;
+  const RE_PIDE_AFIRMA = /\b(necesito|dime|d[eé]jame|p[aá]same|comp[aá]rteme|me das|me dejas|tell me|send me)\b[^.!?]*\b(nombre|whats ?app|celular|n[uú]mero|correo|e-?mail|d[ií]a|hora|name|phone)/i;
+  const OFERTA = /solo necesito un whats ?app o un correo/i;
+  let cuerpo = frases.filter((o) => !/\?\s*$/.test(o) && (OFERTA.test(o) || !RE_PIDE_AFIRMA.test(o))).join(' ').trim();
+  const hayContacto = f.telefono || f.correo;
+  if (despedida) return hayContacto || OFERTA.test(cuerpo) || (pedidos.oferta || 0) > 0 ? (cuerpo || respuesta) : [cuerpo, ingles ? 'If you like, Frank can send you ideas for your case, no strings attached; I just need a WhatsApp or an email.' : 'Si quieres, Frank te manda ideas para tu caso sin compromiso; solo necesito un WhatsApp o un correo.'].filter(Boolean).join(' ');
   const q = siguientePregunta(f, pedidos, ingles);
   const delModelo = preguntas.length ? preguntas[preguntas.length - 1].replace(/^[^¿]*(?=¿)/, '') : '';
   const sirve = delModelo && !RE_PIDE_DATO.test(delModelo) && !/\b(y|o|and|or)\b[^?]*\b(qu[eé]|c[oó]mo|cu[aá]l|what|how)\b/i.test(delModelo);
   const pregunta = (q && (RE_PIDE_DATO.test(q) || !sirve)) ? q : (sirve ? delModelo : q);
+  if (pregunta === '¿Prefieres que Frank te escriba por correo?' && !/(sin problema|claro|entiendo|tranquil)/i.test(cuerpo)) cuerpo = ['Sin problema.', cuerpo].filter(Boolean).join(' ');
   return [cuerpo, pregunta].filter(Boolean).join(' ').trim();
 }
 function agregarPregunta(texto, pregunta) {
@@ -155,11 +160,12 @@ function agregarPregunta(texto, pregunta) {
 }
 function siguientePregunta(f, pedidos, ingles = false) {
   const preg = { negocio: '¿Me cuentas qué negocio tienes?', necesidad: '¿Qué te gustaría mejorar o resolver en tu negocio?',
-    nombre: '¿Cómo te llamas?', telefono: '¿A qué WhatsApp te escribe Frank con ideas para tu caso?', correo: 'Sin problema. ¿Prefieres que Frank te escriba por correo?',
+    nombre: '¿Cómo te llamas?', telefono: '¿A qué WhatsApp te escribe Frank con ideas para tu caso?', correo: '¿Prefieres que Frank te escriba por correo?',
     horario: '¿Qué día y a qué hora te queda mejor que Frank te llame?' };
   const en = { negocio: 'What kind of business do you have?', necesidad: 'What would you like to improve or solve in your business?', nombre: 'What is your name?',
     telefono: 'What WhatsApp can Frank write to with ideas for your case?', correo: 'No problem. Would you rather Frank wrote to you by email?', horario: 'What day and time works best for Frank to call you?' };
-  const falta = datosQueFaltan(f, pedidos).map(([k]) => k).find((k) => (pedidos[k] || 0) < 2);
+  const lista = datosQueFaltan(f, pedidos).map(([k]) => k).filter((k) => (pedidos[k] || 0) < 2);
+  const falta = (pedidos.telefono || 0) >= 9 && lista.includes('correo') ? 'correo' : lista[0];   // no quiso el celular: se ofrece el correo enseguida
   if (falta === 'correo' && (pedidos.telefono || 0) < 9) return ingles ? 'Or would you rather Frank wrote to you by email?' : '¿O prefieres que Frank te escriba por correo?';
   return falta ? (ingles ? en : preg)[falta] : '';
 }
@@ -214,6 +220,7 @@ function contarPedidos(previos) {
     }
     if (m.rol === 'cliente' && /\b(solo|nada m[aá]s|just) (quiero|estoy|want|looking)?\s?(informaci[oó]n|info|mirando|preguntar|browsing)/i.test(m.texto)) { n.telefono = 9; n.correo = 9; n.horario = 9; }
     if (m.rol !== 'sofia') continue;
+    if (/solo necesito un whats ?app o un correo|i just need a whats ?app or an email/i.test(m.texto)) n.oferta = (n.oferta || 0) + 1;   // la oferta suave ya se hizo
     const preguntas = (m.texto.match(/[^.!?¡]*\?/g) || []).join(' ');   // solo cuenta si lo PREGUNTÓ (no si solo lo mencionó)
     for (const [k, re] of Object.entries(PEDIDO)) if (re.test(preguntas)) n[k] = (n[k] || 0) + 1;
   }
@@ -535,17 +542,22 @@ SIEMPRE: tutear con calidez; responder primero lo que te preguntan; máximo 3 fr
           if (!todo.trim()) { todo = await respaldoWorkersAI(env, mensajes); mostrado = 0; }   // 3) respaldo real, otra fuente
           ({ respuesta, datos } = separar(todo));
           respuesta = respuesta.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '').replace(/ {2,}/g, ' ').trim();
-          respuesta = suavizar(respuesta).replace(/\b(al|a)\s+(correo\s+)?[\w.+-]+@[\w-]+(\.[\w-]+)+/gi, 'a tu correo').replace(RE_MAIL_G, 'tu correo').replace(/\b(al|a)\s+(n[uú]mero\s+)?(\+?51\s?)?9\d{2}[\s-]?\d{3}[\s-]?\d{3}\b/gi, 'a tu WhatsApp').replace(/(\+?51\s?)?\b9\d{2}[\s-]?\d{3}[\s-]?\d{3}\b/g, 'tu WhatsApp');
+          respuesta = suavizar(respuesta).replace(/\b(al|a)\s+(correo\s+)?[\w.+-]+@[\w-]+(\.[\w-]+)+/gi, 'a tu correo').replace(RE_MAIL_G, 'tu correo').replace(/\b(al|a|el)\s+(n[uú]mero\s+)?(\+?51\s?)?9\d{2}[\s-]?\d{3}[\s-]?\d{3}\b/gi, 'a tu WhatsApp').replace(/(\+?51\s?)?\b9\d{2}[\s-]?\d{3}[\s-]?\d{3}\b/g, 'tu WhatsApp');
           respuesta = sinMuestrasAjenas(respuesta, permitida) || (enIngles(texto, previos) ? 'Frank can build it to fit your business.' : 'Frank puede hacerlo a la medida de tu negocio.');
           const dichas = largo.filter((m) => m.rol === 'sofia').map((m) => m.texto);
           if (dichas.length) respuesta = mayuscula(respuesta.replace(/^\s*¡?Hola[^.!?]{0,20}[!.,]\s*(Soy Sofía[^.!?]*[.!]\s*)?/i, ''));   // ya se saludó antes
           if (dichas.some((d) => d.startsWith(respuesta.slice(0, 25))) && /^En eso no te sabr/i.test(respuesta)) respuesta = respuesta.replace(/^[^.!?;]*[;.]\s*[^.!?]*[.!]?/, unaNueva(SEGURO_GENERICA, dichas));   // no abrir igual que antes
           const ingles = enIngles(texto, previos);
           const fYa = { ...c.ficha }; if (RE_TEL.test(delCliente)) fYa.telefono = 1; if (RE_MAIL.test(delCliente)) fYa.correo = 1;
+          for (const k of ['nombre', 'negocio', 'rubro', 'necesidad']) if (datos && datos[k] && !fYa[k]) fYa[k] = datos[k];
+          if (RE_HORA.test(texto)) fYa.horario = fYa.horario || texto;
           if (!RE_HORA.test(texto) && !largo.some((m) => m.rol === 'cliente' && RE_HORA.test(m.texto)) && /(anoto|anot[eé]|apunto)[^.!?]{0,40}(prefieres|te queda|para el|para las)[^.!?]*/i.test(respuesta)) {   // dijo una hora que el cliente nunca dio
             respuesta = respuesta.replace(/[^.!?]*(anoto|anot[eé]|apunto)[^.!?]{0,40}(prefieres|te queda|para el|para las)[^.!?]*[.!?]?/i, '').replace(/[^.!?]*(Frank|[ÉE]l) te (escribe|contacta) en menos de 24 horas para confirmar[^.!?]*[.!?]?/i, '').trim();
             if (!/\b(chau|adi[oó]s|bye|hasta luego|nos vemos)\b/i.test(texto)) respuesta = agregarPregunta(respuesta, siguientePregunta(fYa, pedidos, ingles));
           }
+          const DIAS = /\b(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|ma[nñ]ana|hoy|monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|today)\b/gi;
+          if (RE_HORA.test(texto)) { const dichos = (texto.match(DIAS) || []).map((x) => x.toLowerCase()); const puestos = (respuesta.match(DIAS) || []).map((x) => x.toLowerCase());
+            if (puestos.some((d) => !dichos.includes(d))) respuesta = respuesta.replace(/[^.!?]*(anoto|anot[eé]|apunto|noted|i'?ve noted)[^.!?]*[.!?]?/i, ingles ? `I've noted your preference: "${texto.trim().replace(/[.!?]+$/, '')}".` : `Anoto tu preferencia: «${texto.trim().replace(/[.!?]+$/, '')}».`); }   // nunca cambiar el día que dijo el cliente
           if (!ingles && /\b(that'?s|my job|i can|your business|what (type|kind))\b/i.test(respuesta)) respuesta = SEGURO_FUGA;   // le escribieron en español: responde en español
           if (seguro(respuesta, dichas)) respuesta = agregarPregunta(seguro(respuesta, dichas), siguientePregunta(fYa, pedidos, ingles));   // frase amable + el siguiente dato que falta
           else respuesta = unaPregunta(respuesta, fYa, pedidos, ingles, /\b(chau|adi[oó]s|bye|hasta luego|nos vemos|lo pienso|gracias,? (eso es todo|nada m[aá]s))\b/i.test(texto));
