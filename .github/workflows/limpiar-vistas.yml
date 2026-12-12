@@ -22,9 +22,7 @@ jobs:
         run: |
           set -euo pipefail
           api() { curl -sS -H "Authorization: Bearer $CF_TOKEN" "$@"; }
-          CUENTA=$(api "https://api.cloudflare.com/client/v4/accounts" | jq -r '.result[0].id // empty')
-          [ -n "$CUENTA" ] || CUENTA=$(api "https://api.cloudflare.com/client/v4/memberships" | jq -r '.result[0].account.id // empty')
-          [ -n "$CUENTA" ] || { echo "No se pudo leer la cuenta"; api "https://api.cloudflare.com/client/v4/memberships" | jq -c '.errors'; exit 1; }
+          CUENTA=413140211e3e586eddf279c41f0345d2   # la misma cuenta que usa publicar.yml
           BASE="https://api.cloudflare.com/client/v4/accounts/$CUENTA/pages/projects/$PROYECTO"
           PROD=$(api "$BASE" | jq -r '.result.canonical_deployment.id')
           echo "Producción actual (no se toca): $PROD"
