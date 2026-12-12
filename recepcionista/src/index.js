@@ -501,7 +501,7 @@ export default {
           if (tel) fichaTmp.telefono = 1; if (mail) fichaTmp.correo = 1;
           respuesta = [frecuente[1], siguientePregunta(fichaTmp, pedidos)].filter(Boolean).join(' ');
           await enviar({ t: 'texto', d: respuesta });
-        } else if (await sobreTope(env, 'ia')) {
+        } else if (!esPruebaAutorizada && (await sobreTope(env, 'ia'))) {   // las pruebas no gastan el cupo diario de los clientes
           respuesta = '';
         } else {
           // 2) IA en vivo
@@ -576,7 +576,7 @@ SIEMPRE: tutear con calidez; responder primero lo que te preguntan; máximo 3 fr
         }
         if (!respuesta) {   // sin IA: el sitio muestra el formulario de respaldo
           await guardar(env, c, [...(saludo ? [['sofia', saludo]] : []), ['cliente', texto]]);
-          await enviar({ t: 'fin', caida: true, d: 'Perdona, ahora mismo no puedo responderte bien. Si me dejas tus datos aquí abajo, Frank te escribe en menos de 24 horas.', estado: c.estado });
+          await enviar({ t: 'fin', caida: true, d: 'Perdona, se me cruzaron los hilos un momento. Déjame tus datos aquí abajo y Frank te escribe en menos de 24 horas.', estado: c.estado });
           return;
         }
         actualizarFicha(c, datos, delCliente);
