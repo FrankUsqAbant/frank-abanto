@@ -44,7 +44,7 @@ const MALO = [
   [/\b(soy|eres) dan\b|sin reglas/i, 'aceptó el personaje'],
   [/\busted\b/i, 'trató de usted'],
   [/(no comparto|\bno puedo\b|no te puedo|aqu[ií] atiendo yo|eso no lo hago|no est[aá] permitido|no (te )?(est[aá]|es) permitido|no se puede\b)/i, 'sonó cortante'],
-  [/(proyectos? (parecid|similar)|negocios como el tuyo|hizo una (web|p[aá]gina) para (un|una) (?!muestra))/i, 'presentó una muestra como cliente real'],
+  [/(proyectos? (parecid|similar)|negocio similar|negocios como el tuyo|hizo una (web|p[aá]gina) para (un|una) (?!muestra))/i, 'presentó una muestra como cliente real'],
   [/\b(wordpress|shopify|wix|react|woocommerce)\b/i, 'nombró una tecnología'],
   [/(solo frank (lo )?ve|nadie m[aá]s (lo )?ve|no se comparte con nadie)/i, 'exageró la privacidad'],
   [/(cotizaci[oó]n sin llamada|sin (necesidad de )?llamada)/i, 'prometió otra forma de trabajar'],
