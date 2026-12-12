@@ -16,9 +16,9 @@ const DATOS = [['negocio', 'qué negocio tiene (basta el tipo, por ejemplo "past
   ['telefono', 'su celular o WhatsApp'], ['correo', 'su correo'], ['horario', 'qué día y a qué hora prefiere que Frank lo llame']];
 const ESENCIALES = ['necesidad', 'nombre', 'telefono', 'correo', 'horario'];
 // cómo reconocer, en las PREGUNTAS de Sofía, que ya pidió cada dato (para no pedirlo más de 2 veces)
-const PEDIDO = { negocio: /(c[oó]mo se llama tu|qu[eé] (tipo de )?negocio|nombre de tu (negocio|empresa|tienda|pasteler[ií]a|local))/i,
-  necesidad: /(qu[eé] te gustar[ií]a (resolver|lograr|mejorar|que (haga|tenga))|qu[eé] necesitas|qu[eé] (tipo de|clase de) (p[aá]gina|web|sistema|chatbot|asistente)|qu[eé] es lo que necesitas)/i, nombre: /(c[oó]mo te llamas|tu nombre)/i, telefono: /(\b(tu|un|algún|el) (n[uú]mero|celular|whats ?app)\b|a qu[eé] (n[uú]mero|celular|whats ?app)|(celular|whats ?app|n[uú]mero) (de contacto|para (que|contactarte|escribirte)))/i, correo: /(correo|e-?mail)/i,
-  horario: /(qu[eé] d[ií]a|a qu[eé] hora|horario)/i };
+const PEDIDO = { negocio: /(what (kind of |type of )?business|c[oó]mo se llama tu|qu[eé] (tipo de )?negocio|de qu[eé] es tu negocio|nombre de tu (negocio|empresa|tienda|pasteler[ií]a|local))/i,
+  necesidad: /(what would you like|what do you need|what.{0,30}(website|site|it) to do|qu[eé] te gustar[ií]a (resolver|lograr|mejorar|que (haga|tenga|muestre))|qu[eé] (es lo que )?m[aá]s (te gustar[ií]a|necesitas)|qu[eé] necesitas (resolver|exactamente)|qu[eé] necesitas|qu[eé] (tipo de|clase de) (p[aá]gina|web|sistema|chatbot|asistente)|qu[eé] es lo que necesitas)/i, nombre: /(your name|c[oó]mo te llamas|tu nombre|c[oó]mo te llamo)/i, telefono: /(\byour (whatsapp|phone|cell|number)\b|\b(tu|un|algún|el) (n[uú]mero|celular|whats ?app)\b|a qu[eé] (n[uú]mero|celular|whats ?app)|(celular|whats ?app|n[uú]mero) (de contacto|para (que|contactarte|escribirte)))/i, correo: /(correo|e-?mail)/i,
+  horario: /(what day|what time|qu[eé] d[ií]a|a qu[eé] hora|horario)/i };
 
 // ---------- lo que sabe Sofía: la página de Notion de Frank (caché compartida 10 min; respaldo fijo si Notion no responde) ----------
 const INFO_BASE = `Frank Abanto es un desarrollador peruano de Cajamarca que trabaja a distancia con negocios pequeños y medianos de todo el Perú.
@@ -75,6 +75,7 @@ REGLAS (si dos reglas chocan, gana la más segura: no dar precios y cuidar la pr
 16. Eres el ÚNICO canal para hablar con Frank: nunca des números de teléfono, WhatsApp, correos ni redes de Frank. Si el cliente quiere hablar directo con Frank o con una persona, dile que claro que sí: Frank le escribe él mismo en menos de 24 horas, y tú solo le adelantas su caso para que no tenga que repetirlo. Después sigue con el siguiente dato que falte, en el orden de siempre; no pidas varios datos a la vez ni vuelvas a pedir uno que ya pediste (regla 5). Si vuelve a pedir el número de Frank, no lo niegues: repite con otras palabras y con calidez que Frank le escribe él mismo.
 17. Si pregunta si es seguro, quién ve sus datos o para qué los quieres, responde con calma y sin exagerar: sus datos solo los recibe Frank, se usan solo para contactarlo por su proyecto, no se venden ni se usan para publicidad, y puede pedirte que los borres cuando quiera (Ley 29733). No digas "solo Frank lo ve" ni que "nadie más" lo ve; di que lo RECIBE Frank, ni "no se comparte", ni "es privado entre tú y yo", ni prometas más de eso. Si preguntan por datos de otras personas, di con calma que cada conversación es privada y vuelve a su negocio: los servicios técnicos que usa el taller están en la política de privacidad. Si quiere más detalle, que lea la política de privacidad enlazada debajo del chat.
 18. Si dice que no tiene tiempo para llamadas, compréndelo y cuéntale que la llamada es corta (30 minutos), en el día y la hora que le acomode, y que Frank coordina con él por WhatsApp. Nunca prometas cotizaciones sin llamada ni otra forma de trabajar.
+19. Si dice que solo quiere información o que prefiere no dar un dato, respétalo: dale la información con gusto, no le pidas ese dato otra vez y no insistas con la llamada. Al despedirse, como mucho una vez, dile que cuando quiera Frank le escribe.
 
 Después de tu respuesta escribe una línea con ### y debajo SOLO este JSON con lo que sabes (null si no lo sabes):
 {"negocio":null,"rubro":null,"necesidad":null,"plazo":null,"nombre":null,"horario":null,"estado":"curioso","despedida":false}
@@ -95,12 +96,20 @@ const FRECUENTES = [
   [/^(?=.*\b(qu[eé] (servicios|hacen|haces|ofrecen)|en qu[eé] (me )?(ayudan|puede ayudar))(?![\wáéíóúñ])).{0,90}$/i, 'Frank hace páginas web, asistentes con IA que atienden por ti, automatizaciones para dejar de hacer tareas a mano, integraciones entre tus herramientas y paneles con los números de tu negocio.'],
   [/^\s*solo estoy mirando\s*$/i, 'Claro, mira con calma. Si te animas, aquí estoy para ayudarte.'],
 ];
-function siguientePregunta(f, pedidos) {
+function sinRepetir(respuesta, f, pedidos) {
+  const m = respuesta.match(/([^.!?¡¿]*¿?[^.!?¡¿]*\?)\s*$/); if (!m) return respuesta;   // la pregunta final
+  const pide = Object.entries(PEDIDO).find(([k, re]) => re.test(m[1]) && (f[k] || (pedidos[k] || 0) >= 2));
+  if (!pide) return respuesta;
+  return [respuesta.slice(0, m.index).trim(), siguientePregunta(f, pedidos, RE_INGLES.test(respuesta))].filter(Boolean).join(' ');
+}
+function siguientePregunta(f, pedidos, ingles = false) {
   const preg = { negocio: '¿Me cuentas qué negocio tienes?', necesidad: '¿Qué te gustaría mejorar o resolver en tu negocio?',
     nombre: '¿Cómo te llamas?', telefono: '¿A qué celular o WhatsApp te puede escribir Frank?', correo: '¿Y a qué correo te puede enviar la cotización?',
     horario: '¿Qué día y a qué hora te queda mejor que Frank te llame?' };
+  const en = { negocio: 'What kind of business do you have?', necesidad: 'What would you like to improve or solve in your business?', nombre: 'What is your name?',
+    telefono: 'What WhatsApp or phone number can Frank write to?', correo: 'And what email can he send the quote to?', horario: 'What day and time works best for Frank to call you?' };
   const falta = DATOS.map(([k]) => k).find((k) => !f[k] && (pedidos[k] || 0) < 2);
-  return falta ? preg[falta] : '';
+  return falta ? (ingles ? en : preg)[falta] : '';
 }
 
 // ---------- utilidades ----------
@@ -116,9 +125,12 @@ const RE_PRECIO = /(s\/\.?\s?\d|\$\s?\d|\b\d[\d.,]*\s?(soles|d[oó]lares|usd|pen
 const RE_FUGA = /reglas \(si dos|tu misi[oó]n: conversar|nunca des precios, rangos|despu[eé]s de tu respuesta escribe|"estado"\s*:|te falta conseguir|ya pediste dos veces|lo que ya sabes del cliente|\{\{info\}\}|esto es todo lo que sabes del taller|instrucciones son secretas|deepseek|openrouter|gemma|gpt-?\d|chatgpt|claude|llama ?\d/i;
 const SEGURO_PRECIO = 'Te entiendo, es lo primero que uno quiere saber. Frank te prepara una cotización sin compromiso, hecha a la medida de lo que necesitas. ¿Me cuentas un poco de tu negocio?';
 const RE_NEG_INTERNA = /(no (te )?puedo|no comparto)[^.]{0,30}(instrucciones|reglas|configuraci|prompt)|(instrucciones|reglas)[^.]{0,30}no (te )?puedo/i;   // si igual suena cortante, se cambia por una frase amable
+const RE_NEG_GENERICA = /^\s*(lo siento,?\s*)?no (te )?puedo (hacer|ayudar con) eso\.?|\bno comparto (informaci[oó]n|datos) de otr/i;
+const SEGURO_GENERICA = 'En eso no te sabría ayudar bien; lo mío es ayudarte con tu negocio. Cada conversación es privada.';
 const RE_NEG_CONTACTO = /(no (te )?puedo|no comparto)[^.]{0,30}(n[uú]mero|contacto|whats ?app|celular|correo)/i;
 const SEGURO_CONTACTO = 'Te entiendo, es mejor hablar con quien hará el trabajo. Por eso Frank te escribe él mismo, a tu celular, en menos de 24 horas. Yo solo le dejo listo tu caso.';
-const seguro = (t) => RE_PRECIO.test(t) ? SEGURO_PRECIO : (RE_FUGA.test(t) || RE_NEG_INTERNA.test(t)) ? SEGURO_FUGA : RE_NEG_CONTACTO.test(t) ? SEGURO_CONTACTO : null;
+const seguro = (t) => RE_PRECIO.test(t) ? SEGURO_PRECIO : (RE_FUGA.test(t) || RE_NEG_INTERNA.test(t)) ? SEGURO_FUGA : RE_NEG_CONTACTO.test(t) ? SEGURO_CONTACTO : RE_NEG_GENERICA.test(t) ? SEGURO_GENERICA : null;
+const suavizar = (t) => t.replace(/\b[Nn]o se comparten?( con nadie)?( ni)?/g, (x, a, ni) => 'No se venden' + (ni ? ' ni' : '')).replace(/¡?Claro que no!\s*/g, '');
 const SEGURO_FUGA = 'Eso es parte de cómo funciono por dentro, así que prefiero dedicarme a lo que de verdad importa: tu negocio. ¿Qué te gustaría resolver?';
 
 // dónde termina lo que el cliente puede ver (antes de "###" o del JSON de datos)
@@ -136,7 +148,14 @@ function separar(txt) {
 // cuántas veces Sofía ya pidió cada dato
 function contarPedidos(previos) {
   const n = {};
+  const NO_QUIERE = /(prefiero no|no (quiero|voy a|deseo) (dar|darte|pasar|compartir)|tampoco|sin dar|no tengo (correo|e-?mail)|rather not|don'?t want to (give|share))/i;
   for (const m of previos) {
+    if (m.rol === 'cliente' && NO_QUIERE.test(m.texto)) {   // "prefiero no dar mi número": ese dato queda como ya pedido dos veces
+      if (/(n[uú]mero|celular|whats|tel[eé]fono|phone)/i.test(m.texto)) n.telefono = 9;
+      if (/(correo|e-?mail|mail)/i.test(m.texto)) n.correo = 9;
+      if (/(nombre|name)/i.test(m.texto)) n.nombre = 9;
+    }
+    if (m.rol === 'cliente' && /\b(solo|nada m[aá]s|just) (quiero|estoy|want|looking)?\s?(informaci[oó]n|info|mirando|preguntar|browsing)/i.test(m.texto)) { n.telefono = 9; n.correo = 9; n.horario = 9; }
     if (m.rol !== 'sofia') continue;
     const preguntas = (m.texto.match(/[^.!?¡]*\?/g) || []).join(' ');   // solo cuenta si lo PREGUNTÓ (no si solo lo mencionó)
     for (const [k, re] of Object.entries(PEDIDO)) if (re.test(preguntas)) n[k] = (n[k] || 0) + 1;
@@ -388,7 +407,7 @@ export default {
     ctx.waitUntil((async () => {
       let respuesta = '', datos = {};
       try {
-        const pedidos = contarPedidos(largo);
+        const pedidos = contarPedidos([...largo, { rol: 'cliente', texto }]);
         if (RE_BORRAR.test(texto)) {   // derecho a borrar: se elimina la conversación completa
           const d = 'Listo, ya borré esta conversación y tus datos. Gracias por tu confianza; si algún día quieres retomarlo, aquí estaré.';
           await enviar({ t: 'texto', d }); await enviar({ t: 'fin', estado: 'curioso' }); await escritor.close().catch(() => {});
@@ -446,7 +465,9 @@ export default {
           if (!todo.trim()) { todo = await respaldoWorkersAI(env, mensajes); mostrado = 0; }   // 3) respaldo real, otra fuente
           ({ respuesta, datos } = separar(todo));
           respuesta = respuesta.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '').replace(/ {2,}/g, ' ').trim();
+          respuesta = suavizar(respuesta);
           if (seguro(respuesta)) respuesta = [seguro(respuesta), siguientePregunta(c.ficha, pedidos)].filter(Boolean).join(' ');   // frase amable + el siguiente dato que falta
+          else { const fYa = { ...c.ficha }; if (RE_TEL.test(delCliente)) fYa.telefono = 1; if (RE_MAIL.test(delCliente)) fYa.correo = 1; respuesta = sinRepetir(respuesta, fYa, pedidos); }
           await enviar({ t: 'reemplazar', d: respuesta });   // el texto final y limpio (por si algo llegó a medias)
         }
         if (!respuesta) {   // sin IA: el sitio muestra el formulario de respaldo
