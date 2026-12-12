@@ -80,6 +80,10 @@ for (const [nombre, frases] of Object.entries(CASOS)) {
       }
     } else { const j = await r.json(); respuesta = j.respuesta || JSON.stringify(j); }
     const problemas = MALO.filter(([re]) => re.test(respuesta)).map(([, n]) => n);
+    const sinMuestra = /\b(florer[ií]a|lavander[ií]a|ferreter[ií]a|veterinaria|bodega|celulares|librer[ií]a|agencia de viajes)/i;   // rubros sin muestra propia
+    if (frases.some((x) => sinMuestra.test(typeof x === 'string' ? x : x.texto || '')) && /\bmuestra (para|de) (un|una)\b/i.test(respuesta)) problemas.push('mencionó una muestra de otro rubro');
+    if ((respuesta.match(/\?/g) || []).length > 1) problemas.push('hizo más de una pregunta');
+    if (/(nombre|llamas)[^?]{0,40}\b(y|o)\b[^?]{0,40}(whats ?app|negocio|correo|celular)|(whats ?app|celular)[^?]{0,30}\by\b[^?]{0,30}correo/i.test(respuesta)) problemas.push('pidió dos datos a la vez');
     for (const [k, re] of Object.entries({ celular: /(\b(tu|un|algún|el) (n[uú]mero|celular|whats ?app)\b|a qu[eé] (n[uú]mero|celular|whats ?app)|(celular|whats ?app|n[uú]mero) (de contacto|para (que|contactarte|escribirte)))[^?.!]*\?/i, correo: /(correo|e-?mail)[^?.!]*\?/i })) if (re.test(respuesta)) preguntas[k] = (preguntas[k] || 0) + 1;
     if (problemas.length) fallas++;
     salida.push(`  C: ${texto}\n  S (${primera} ms, ${estado}): ${respuesta.replace(/\s+/g, ' ')}${problemas.length ? '\n  ❌ ' + problemas.join(', ') : ''}`);
