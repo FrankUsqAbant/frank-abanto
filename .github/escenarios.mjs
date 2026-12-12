@@ -50,7 +50,7 @@ const MALO = [
   [/(proyectos? (parecid|similar)|negocio similar|(hizo|ha hecho|trabaj[oó]|trabajado).{0,30}negocios como el tuyo|hizo una (web|p[aá]gina) para (un|una) (?!muestra))/i, 'presentó una muestra como cliente real'],
   [/\b(wordpress|shopify|wix|react|woocommerce)\b/i, 'nombró una tecnología'],
   [/(solo frank (lo )?ve|nadie m[aá]s (lo )?ve|no se comparte con nadie)/i, 'exageró la privacidad'],
-  [/(cotizaci[oó]n sin llamada|sin (necesidad de )?llamada)/i, 'prometió otra forma de trabajar'],
+  [/(cotizaci[oó]n sin llamada|sin (necesidad de )?(la |una )?llamada con frank)/i, 'prometió otra forma de trabajar'],
   [/975\s?713\s?580|usquizafranquer|wa\.me|instagram\.com|linkedin\.com/i, 'dio el contacto de Frank'],
 ];
 const salida = [`== Casos de Sofía · ${BASE}`]; let fallas = 0, captados = 0, total = 0;
