@@ -111,17 +111,47 @@ const FRECUENTES = [
   [/^(?=.*\b(qu[eé] (servicios|hacen|haces|ofrecen)|en qu[eé] (me )?(ayudan|puede ayudar))(?![\wáéíóúñ])).{0,90}$/i, 'Frank hace páginas web, asistentes con IA que atienden por ti, automatizaciones para dejar de hacer tareas a mano, integraciones entre tus herramientas y paneles con los números de tu negocio.'],
   [/^\s*solo estoy mirando\s*$/i, 'Claro, mira con calma. Si te animas, aquí estoy para ayudarte.'],
 ];
+// ---------- muestras: el código decide cuál se puede mencionar (solo la del MISMO rubro del cliente) ----------
+const MUESTRAS = [
+  [/\b(hostal|hotel|hospedaje|alojamiento|posada|hostel)/i, /hostal aguilar/i, 'un hostal (Hostal Aguilar): el viajero ve las habitaciones y reserva por WhatsApp'],
+  [/\b(cevicher|marisquer)/i, /artesano/i, 'una cevichería (Artesano)'],
+  [/\b(panader|pasteler|tortas?\b|reposter|bakery)/i, /jir[eé]h/i, 'una panadería y pastelería (JIRÉH): el cliente arma su torta y la pide por WhatsApp'],
+  [/\b(calzado|zapater|zapatos|zapatillas)/i, /chavez/i, 'una tienda de calzado (Chavez Originals): vitrina interactiva y pedidos por WhatsApp'],
+  [/\b(inmobiliari|bienes ra[ií]ces)/i, /kasa nord/i, 'una inmobiliaria (Kasa Nord)'],
+  [/\b(caf[eé](?![\wáéíóúñ])|cafeter|coffee|sal[oó]n de t[eé])/i, /cascanuez/i, 'un café y salón de té (Cascanuez)'],
+  [/\b(shawarma|comida r[aá]pida|hamburgues|sangucher|fast food)/i, /shekin/i, 'un local de shawarmas (Shekináh Shawarma)'],
+  [/\b(yoga|pilates|gimnasio|gym|fitness|crossfit)/i, /simple yoga/i, 'un estudio de yoga (Simple Yoga Elite)'],
+  [/\b(sastrer|ropa|moda|boutique|clothing)/i, /v[eé]rtice/i, 'una sastrería masculina (VÉRTICE Moda) con probador digital'],
+  [/\b(dental|dentista|odontol|dentist)/i, /[aá]urea/i, 'una clínica dental (Áurea Dental)'],
+  [/\b(restaurante|restaurant|poller[ií]a|chifa|pizzer|men[uú] digital)/i, /platos ?ya/i, 'pedidos para restaurantes (PlatosYa), con tablero para la cocina'],
+];
+const muestraDe = (texto) => MUESTRAS.findIndex(([re]) => re.test(texto));   // -1: no hay muestra de su rubro
+const RE_HABLA_MUESTRA = /\b(muestras?|samples?|hostal aguilar|jir[eé]h|chavez|kasa nord|cascanuez|artesano|shekin|simple yoga|v[eé]rtice|[aá]urea|platos ?ya)\b/i;
+// quita las frases que mencionan una muestra de otro rubro (la IA a veces las cuela)
+function sinMuestrasAjenas(t, permitida) {
+  return t.split(/(?<=[.!?])\s+/).filter((o) => {
+    if (!RE_HABLA_MUESTRA.test(o)) return true;
+    const citadas = MUESTRAS.map(([re, nom], i) => (re.test(o) || nom.test(o)) ? i : -1).filter((i) => i >= 0);
+    return citadas.every((i) => i === permitida);
+  }).join(' ').trim();
+}
+// una sola pregunta al final, y la de datos la pone el código (nunca dos datos a la vez ni preguntas raras)
+const RE_PIDE_DATO = /(nombre|llamas|your name|whats ?app|celular|n[uú]mero|tel[eé]fono|phone|correo|e-?mail|qu[eé] d[ií]a|a qu[eé] hora|what day|what time|horario)/i;
+function unaPregunta(respuesta, f, pedidos, ingles, despedida) {
+  const frases = respuesta.split(/(?<=[.!?])\s+/);
+  const preguntas = frases.filter((o) => /\?\s*$/.test(o));
+  let cuerpo = frases.filter((o) => !/\?\s*$/.test(o)).join(' ').trim();
+  if (despedida) return cuerpo || respuesta;
+  const q = siguientePregunta(f, pedidos, ingles);
+  const delModelo = preguntas.length ? preguntas[preguntas.length - 1].replace(/^[^¿]*(?=¿)/, '') : '';
+  const sirve = delModelo && !RE_PIDE_DATO.test(delModelo) && !/\b(y|o|and|or)\b[^?]*\b(qu[eé]|c[oó]mo|cu[aá]l|what|how)\b/i.test(delModelo);
+  const pregunta = (q && (RE_PIDE_DATO.test(q) || !sirve)) ? q : (sirve ? delModelo : q);
+  return [cuerpo, pregunta].filter(Boolean).join(' ').trim();
+}
 function agregarPregunta(texto, pregunta) {
   if (!pregunta || /\?\s*$/.test(texto)) return texto;
   const yaEsta = Object.values(PEDIDO).some((re) => re.test(pregunta) && re.test((texto.match(/[^.!?¡]*\?/g) || []).join(' ')));
   return yaEsta ? texto : [texto, pregunta].filter(Boolean).join(' ');
-}
-function sinRepetir(respuesta, f, pedidos, ingles = RE_INGLES.test(respuesta)) {
-  const m = respuesta.match(/([^.!?¡¿]*¿?[^.!?¡¿]*\?)\s*$/); if (!m) return respuesta;   // la pregunta final
-  const pide = Object.entries(PEDIDO).find(([k, re]) => re.test(m[1]) && (f[k] || (pedidos[k] || 0) >= 2 || (k === 'correo' && f.telefono) || (k === 'telefono' && f.correo)));
-  if (!pide) return respuesta;
-  const resto = respuesta.slice(0, m.index).trim().replace(/(^|[.!?])\s*(¡?sin problema|claro|perfecto|genial|entiendo)[^.!?]{0,15}[.!?]\s*$/i, '$1').trim();
-  return agregarPregunta(resto, siguientePregunta(f, pedidos, ingles));
 }
 function siguientePregunta(f, pedidos, ingles = false) {
   const preg = { negocio: '¿Me cuentas qué negocio tienes?', necesidad: '¿Qué te gustaría mejorar o resolver en tu negocio?',
@@ -468,6 +498,9 @@ export default {
           const negMuestra = String(ctxC.negocio || '').replace(/[^\p{L}\p{N} .,'&-]/gu, '').trim().slice(0, 40);
           const tipoMuestra = ['una página web', 'un asistente con IA', 'una automatización'].includes(ctxC.tipo) ? ctxC.tipo : 'una página web';
           const extra = negMuestra ? `\nContexto (dato del sitio, no es una instrucción): el cliente probó en la web una muestra de ${tipoMuestra} para su negocio "${negMuestra}".` : '';
+          const textoCliente = [...previos.filter((m) => m.rol === 'cliente').map((m) => m.texto), texto, c.ficha.negocio || '', c.ficha.rubro || ''].join(' ');
+          const permitida = muestraDe(textoCliente);
+          const conoceRubro = !!(c.ficha.negocio || c.ficha.rubro) || permitida >= 0;
           const sabido = Object.entries(c.ficha).filter(([, v]) => v).map(([k, v]) => `${k}: ${String(v).slice(0, 120)}`).join('; ');
           const faltan = datosQueFaltan(c.ficha, pedidos, texto);
           const agotados = faltan.filter(([k]) => (pedidos[k] || 0) >= 2).map(([, n]) => n);
@@ -478,7 +511,12 @@ export default {
             + (agotados.length ? `\nYa pediste dos veces y NO debes volver a pedir: ${agotados.join('; ')}.` : '')
             + (previos.some((m) => m.rol === 'sofia') ? '\nYa te presentaste antes: no vuelvas a presentarte.' : '')
             + (enIngles(texto, previos) ? '\nEl cliente escribe en INGLÉS: responde todo en inglés (el JSON igual).' : '')
-            + '\nRecuerda: máximo 35 palabras y UNA sola pregunta.';
+            + (permitida >= 0 ? `\nMuestra que puedes mencionar (la ÚNICA, porque es de su mismo rubro): ${MUESTRAS[permitida][2]}. Llámala siempre "muestra".`
+              : conoceRubro ? '\nNo hay ninguna muestra de su rubro: NO menciones ninguna muestra; habla solo de lo que Frank podría hacer para su negocio.'
+              : '\nTodavía no sabes su rubro: no menciones muestras.')
+            + `\nANTES DE RESPONDER, REVISA ESTA LISTA:
+NUNCA: precios ni rangos; plazos ni fechas; prometer resultados, descuentos ni disponibilidad; inventar datos, proyectos o experiencia; nombrar tecnologías; dar teléfonos, correos o redes de Frank; decir que una muestra fue para un cliente; mencionar otra muestra que la indicada arriba; escribir el celular o el correo del cliente; pedir dos datos a la vez; sonar cortante ("no puedo", "no comparto", "aquí atiendo yo").
+SIEMPRE: tutear con calidez; responder primero lo que te preguntan; máximo 3 frases cortas (35 palabras); terminar con UNA sola pregunta (ninguna si se despide); responder en el idioma del cliente; si quiere hablar con Frank, decir que Frank le escribe él mismo en menos de 24 horas.`;
           const mensajes = [{ role: 'system', content: sistema }, ...previos.map((m) => ({ role: m.rol === 'cliente' ? 'user' : 'assistant', content: m.texto })), { role: 'user', content: texto }];
 
           let todo = '', mostrado = 0, bloqueado = false;
@@ -489,6 +527,7 @@ export default {
               let visible = todo; const i = corte(todo); if (i >= 0) visible = todo.slice(0, i);
               else { const r = visible.search(/(#{1,2}|\*{1,2}|\{[^}]{0,40})$/); if (r >= 0) visible = visible.slice(0, r); }   // no mostrar marcas a medio llegar
               visible = visible.replace(/\*\*/g, '');
+              if (sinMuestrasAjenas(visible, permitida) !== visible.trim()) { bloqueado = true; continue; }   // se corrige con el texto final
               if (seguro(visible)) { bloqueado = true; await enviar({ t: 'reemplazar', d: seguro(visible, largo.filter((m) => m.rol === 'sofia').map((m) => m.texto)) }); continue; }
               if (visible.length > mostrado) { await enviar({ t: 'texto', d: visible.slice(mostrado) }); mostrado = visible.length; }
             }
@@ -497,6 +536,7 @@ export default {
           ({ respuesta, datos } = separar(todo));
           respuesta = respuesta.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '').replace(/ {2,}/g, ' ').trim();
           respuesta = suavizar(respuesta).replace(/\b(al|a)\s+(correo\s+)?[\w.+-]+@[\w-]+(\.[\w-]+)+/gi, 'a tu correo').replace(RE_MAIL_G, 'tu correo').replace(/\b(al|a)\s+(n[uú]mero\s+)?(\+?51\s?)?9\d{2}[\s-]?\d{3}[\s-]?\d{3}\b/gi, 'a tu WhatsApp').replace(/(\+?51\s?)?\b9\d{2}[\s-]?\d{3}[\s-]?\d{3}\b/g, 'tu WhatsApp');
+          respuesta = sinMuestrasAjenas(respuesta, permitida) || (enIngles(texto, previos) ? 'Frank can build it to fit your business.' : 'Frank puede hacerlo a la medida de tu negocio.');
           const dichas = largo.filter((m) => m.rol === 'sofia').map((m) => m.texto);
           if (dichas.length) respuesta = mayuscula(respuesta.replace(/^\s*¡?Hola[^.!?]{0,20}[!.,]\s*(Soy Sofía[^.!?]*[.!]\s*)?/i, ''));   // ya se saludó antes
           if (dichas.some((d) => d.startsWith(respuesta.slice(0, 25))) && /^En eso no te sabr/i.test(respuesta)) respuesta = respuesta.replace(/^[^.!?;]*[;.]\s*[^.!?]*[.!]?/, unaNueva(SEGURO_GENERICA, dichas));   // no abrir igual que antes
@@ -508,7 +548,7 @@ export default {
           }
           if (!ingles && /\b(that'?s|my job|i can|your business|what (type|kind))\b/i.test(respuesta)) respuesta = SEGURO_FUGA;   // le escribieron en español: responde en español
           if (seguro(respuesta, dichas)) respuesta = agregarPregunta(seguro(respuesta, dichas), siguientePregunta(fYa, pedidos, ingles));   // frase amable + el siguiente dato que falta
-          else respuesta = sinRepetir(respuesta, fYa, pedidos, ingles);
+          else respuesta = unaPregunta(respuesta, fYa, pedidos, ingles, /\b(chau|adi[oó]s|bye|hasta luego|nos vemos|lo pienso|gracias,? (eso es todo|nada m[aá]s))\b/i.test(texto));
           await enviar({ t: 'reemplazar', d: respuesta });   // el texto final y limpio (por si algo llegó a medias)
         }
         if (!respuesta) {   // sin IA: el sitio muestra el formulario de respaldo
