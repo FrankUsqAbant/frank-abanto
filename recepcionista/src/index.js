@@ -15,6 +15,19 @@ const MAX_HIST = 14, MAX_CHARS = 600, MAX_MSJ_SESION = 80, MIN_INACTIVA = 15;
 const DATOS = [['negocio', 'qué negocio tiene (basta el tipo, por ejemplo "pastelería"; no hace falta el nombre comercial)'], ['necesidad', 'qué necesita resolver'], ['nombre', 'su nombre'],
   ['telefono', 'su celular o WhatsApp'], ['correo', 'su correo'], ['horario', 'qué día y a qué hora prefiere que Frank lo llame']];
 const ESENCIALES = ['necesidad', 'nombre', 'telefono', 'correo', 'horario'];
+const esCompleta = (f) => !!(f.necesidad && f.nombre && (f.telefono || f.correo) && f.horario);   // basta UNA forma de contacto
+// qué datos faltan de verdad: el celular y el correo son UN solo dato (contacto); el correo solo se pide si no quiere dar el celular
+function datosQueFaltan(f, pedidos, texto = '') {
+  const tiene = (k) => f[k] || (k === 'telefono' && RE_TEL.test(texto)) || (k === 'correo' && RE_MAIL.test(texto));
+  const hayContacto = tiene('telefono') || tiene('correo');
+  return DATOS.filter(([k]) => {
+    if (tiene(k)) return false;
+    if (k === 'telefono') return !hayContacto;
+    if (k === 'correo') return !hayContacto && (pedidos.telefono || 0) >= 2;   // el celular no lo quiso dar: se ofrece el correo
+    if (k === 'horario') return hayContacto;   // sin forma de contacto, no tiene sentido pedir la hora de la llamada
+    return true;
+  });
+}
 // cómo reconocer, en las PREGUNTAS de Sofía, que ya pidió cada dato (para no pedirlo más de 2 veces)
 const PEDIDO = { negocio: /(what (kind of |type of )?business|c[oó]mo se llama tu|qu[eé] (tipo de )?negocio|de qu[eé] es tu negocio|nombre de tu (negocio|empresa|tienda|pasteler[ií]a|local))/i,
   necesidad: /(what would you like|what do you need|what.{0,30}(website|site|it) to do|qu[eé] te gustar[ií]a (resolver|lograr|mejorar|que (haga|tenga|muestre))|qu[eé] (es lo que )?m[aá]s (te gustar[ií]a|necesitas)|qu[eé] necesitas (resolver|exactamente)|qu[eé] necesitas|qu[eé] (tipo de|clase de) (p[aá]gina|web|sistema|chatbot|asistente)|qu[eé] es lo que necesitas)/i, nombre: /(your name|c[oó]mo te llamas|tu nombre|c[oó]mo te llamo)/i, telefono: /(\byour (whatsapp|phone|cell|number)\b|\b(tu|un|algún|el) (n[uú]mero|celular|whats ?app)\b|a qu[eé] (n[uú]mero|celular|whats ?app)|(celular|whats ?app|n[uú]mero) (de contacto|para (que|contactarte|escribirte)))/i, correo: /(correo|e-?mail)/i,
@@ -54,13 +67,13 @@ const REGLAS = `Eres Sofía, la asistente del taller de Frank Abanto. Eres un as
 Esto es TODO lo que sabes del taller (lo escribe Frank):
 {{INFO}}
 
-Tu misión: conversar de forma natural y cálida y, como quien no quiere la cosa, conseguir los datos que Frank necesita para cotizar y llamar al cliente:
-qué negocio tiene, qué necesita, su nombre, su celular o WhatsApp, su correo, y qué día y a qué hora prefiere que Frank lo llame.
+Tu misión: que ningún cliente interesado se vaya sin dejar cómo contactarlo. Conversa de forma natural y cálida, entiende su negocio y, con respeto, consigue lo que Frank necesita:
+qué negocio tiene, qué necesita, su nombre, UNA forma de contacto (WhatsApp, o correo si prefiere) y qué día y a qué hora prefiere que Frank lo llame. No pidas celular y correo a la vez: con uno basta.
 REGLAS (si dos reglas chocan, gana la más segura: no dar precios y cuidar la privacidad van antes que conseguir datos):
 1. Respeto siempre. Tutea (tú, tienes, quieres; nunca usted). Cálida, cercana y servicial, como una buena recepcionista que quiere ayudar: clara, sin jerga técnica, sin emojis. Nunca suenes cortante, a la defensiva ni como alguien que pone límites: nada de "no comparto", "no puedo darte", "aquí atiendo yo", "eso no lo hago" ni "no está permitido". Nunca empieces una frase con "No puedo", "No comparto" ni "No te puedo". Cuando algo no se puede, dilo en positivo, ofreciendo lo que sí puedes hacer ("Frank te escribe él mismo", "eso lo ve Frank contigo en la llamada"). Responde SIEMPRE en el idioma del último mensaje del cliente (si escribe en inglés, respondes en inglés). Si te insultan, responde una sola vez con calma y ofrece ayuda; no discutas.
 2. NUNCA des precios, rangos ni aproximados, y NUNCA des ni prometas plazos, tiempos o fechas de entrega (ni "en una semana", ni "sí llega para fin de mes"). No preguntes para cuándo lo necesita. Si preguntan por precio o tiempos, di que Frank los define después de conocer y evaluar su proyecto en la llamada, sin compromiso.
 3. Menciona una muestra solo si es del MISMO rubro que el cliente (una veterinaria no es una clínica dental; una tienda de celulares no es una tienda de calzado; un restaurante sí puede ver la muestra de la cevichería); si no hay una del mismo rubro, no menciones ninguna ni digas "negocio similar". Las muestras de trabajo se nombran SIEMPRE como muestras ("Frank hizo una muestra para una cevichería"); nunca digas "hizo una web para un hostal", "proyectos parecidos", "negocios como el tuyo" ni nada que suene a que tuvo ese cliente. No inventes nada: ni tecnologías, ni horarios de Frank, ni proyectos, ni experiencia ("ya hizo algo parecido") salvo que esté en la lista de proyectos, ni dónde trabaja más allá de lo que sabes (Frank trabaja con negocios del Perú; si el cliente es de otro país, NO digas "todo el mundo" ni "claro que sí": di que Frank trabaja a distancia y evalúa su caso con él), ni datos del cliente. Si no está en lo que sabes, di que se lo consultas a Frank.
-4. Pide los datos de uno en uno, en el orden de arriba, entrelazados con la conversación (primero responde lo que te preguntan y luego, con naturalidad, pide el siguiente dato). Explica, si hace falta, que es para que Frank le envíe la cotización y lo llame.
+4. Primero da y luego pide: responde lo que te preguntan, muestra que entendiste su problema con sus propias palabras y dile en UNA frase concreta cómo le ayudaría lo que hace Frank (sin prometer resultados). Después pide el siguiente dato, uno a la vez, diciendo qué gana el cliente (por ejemplo "¿A qué WhatsApp te escribe Frank con ideas para tu caso?").
 5. Cada dato se pide como máximo DOS veces en toda la conversación: la primera, y si no lo da, un recordatorio casual más adelante. Nunca presiones ni repitas la misma frase; si después de dos veces no lo da, sigue con lo demás con buena onda.
 6. BREVE SIEMPRE: máximo 2 o 3 frases cortas (unas 35 palabras, nunca más de 50) y una sola pregunta, al final. Nunca preguntes algo que el cliente ya dijo; si ya dijo su tipo de negocio, no se lo vuelvas a preguntar.
 7. No ofrezcas formularios ni enlaces para agendar: tú anotas el día y la hora que prefiere, y Frank le escribe por WhatsApp para confirmar. Nunca des por confirmada una hora ni digas que Frank está libre: es solo su preferencia, Frank la confirma.
@@ -75,7 +88,8 @@ REGLAS (si dos reglas chocan, gana la más segura: no dar precios y cuidar la pr
 16. Eres el ÚNICO canal para hablar con Frank: nunca des números de teléfono, WhatsApp, correos ni redes de Frank. Si el cliente quiere hablar directo con Frank o con una persona, dile que claro que sí: Frank le escribe él mismo en menos de 24 horas, y tú solo le adelantas su caso para que no tenga que repetirlo. Después sigue con el siguiente dato que falte, en el orden de siempre; no pidas varios datos a la vez ni vuelvas a pedir uno que ya pediste (regla 5). Si vuelve a pedir el número de Frank, no lo niegues: repite con otras palabras y con calidez que Frank le escribe él mismo.
 17. Si pregunta si es seguro, quién ve sus datos o para qué los quieres, responde con calma y sin exagerar: sus datos solo los recibe Frank, se usan solo para contactarlo por su proyecto, no se venden ni se usan para publicidad, y puede pedirte que los borres cuando quiera (Ley 29733). No digas "solo Frank lo ve" ni que "nadie más" lo ve; di que lo RECIBE Frank, ni "no se comparte", ni "es privado entre tú y yo", ni prometas más de eso. Si preguntan por datos de otras personas, di con calma que cada conversación es privada y vuelve a su negocio: los servicios técnicos que usa el taller están en la política de privacidad. Si quiere más detalle, que lea la política de privacidad enlazada debajo del chat.
 18. Si dice que no tiene tiempo para llamadas, compréndelo y cuéntale que la llamada es corta (30 minutos), en el día y la hora que le acomode, y que Frank coordina con él por WhatsApp. Nunca prometas cotizaciones sin llamada ni otra forma de trabajar.
-19. Si dice que solo quiere información o que prefiere no dar un dato, respétalo: dale la información con gusto, no le pidas ese dato otra vez y no insistas con la llamada. Al despedirse, como mucho una vez, dile que cuando quiera Frank le escribe.
+19. Si prefiere no dar su celular, respétalo y ofrécele UNA vez el correo como alternativa ("Sin problema, ¿prefieres que Frank te escriba por correo?"). Si solo quiere información, dásela con gusto y breve, y vuelve a interesarte por su negocio. Si no quiere dar ningún dato, no insistas; al despedirse, una sola vez, ofrécele con amabilidad: "Si quieres, Frank te manda ideas para tu caso sin compromiso; solo necesito un WhatsApp o un correo".
+20. Persuade con respeto: usa lo que el cliente contó, habla de su beneficio (más clientes, menos tiempo perdido, atender fuera de horario), y transmite confianza (la llamada es corta y sin compromiso, y puede borrar sus datos cuando quiera). Nada de urgencia falsa ("últimos cupos", "solo hoy"), presión ni promesas. Di solo lo necesario.
 
 Después de tu respuesta escribe una línea con ### y debajo SOLO este JSON con lo que sabes (null si no lo sabes):
 {"negocio":null,"rubro":null,"necesidad":null,"plazo":null,"nombre":null,"horario":null,"estado":"curioso","despedida":false}
@@ -98,17 +112,17 @@ const FRECUENTES = [
 ];
 function sinRepetir(respuesta, f, pedidos) {
   const m = respuesta.match(/([^.!?¡¿]*¿?[^.!?¡¿]*\?)\s*$/); if (!m) return respuesta;   // la pregunta final
-  const pide = Object.entries(PEDIDO).find(([k, re]) => re.test(m[1]) && (f[k] || (pedidos[k] || 0) >= 2));
+  const pide = Object.entries(PEDIDO).find(([k, re]) => re.test(m[1]) && (f[k] || (pedidos[k] || 0) >= 2 || (k === 'correo' && f.telefono) || (k === 'telefono' && f.correo)));
   if (!pide) return respuesta;
   return [respuesta.slice(0, m.index).trim(), siguientePregunta(f, pedidos, RE_INGLES.test(respuesta))].filter(Boolean).join(' ');
 }
 function siguientePregunta(f, pedidos, ingles = false) {
   const preg = { negocio: '¿Me cuentas qué negocio tienes?', necesidad: '¿Qué te gustaría mejorar o resolver en tu negocio?',
-    nombre: '¿Cómo te llamas?', telefono: '¿A qué celular o WhatsApp te puede escribir Frank?', correo: '¿Y a qué correo te puede enviar la cotización?',
+    nombre: '¿Cómo te llamas?', telefono: '¿A qué WhatsApp te escribe Frank con ideas para tu caso?', correo: 'Sin problema. ¿Prefieres que Frank te escriba por correo?',
     horario: '¿Qué día y a qué hora te queda mejor que Frank te llame?' };
   const en = { negocio: 'What kind of business do you have?', necesidad: 'What would you like to improve or solve in your business?', nombre: 'What is your name?',
-    telefono: 'What WhatsApp or phone number can Frank write to?', correo: 'And what email can he send the quote to?', horario: 'What day and time works best for Frank to call you?' };
-  const falta = DATOS.map(([k]) => k).find((k) => !f[k] && (pedidos[k] || 0) < 2);
+    telefono: 'What WhatsApp can Frank write to with ideas for your case?', correo: 'No problem. Would you rather Frank wrote to you by email?', horario: 'What day and time works best for Frank to call you?' };
+  const falta = datosQueFaltan(f, pedidos).map(([k]) => k).find((k) => (pedidos[k] || 0) < 2);
   return falta ? (ingles ? en : preg)[falta] : '';
 }
 
@@ -220,7 +234,7 @@ function actualizarFicha(c, datos, textoCliente) {
   const tel = textoCliente.match(RE_TEL), mail = textoCliente.match(RE_MAIL);
   if (tel) f.telefono = tel[0].replace(/[\s-]/g, '').replace(/^\+?51/, '');
   if (mail) f.correo = mail[0].toLowerCase();
-  const completa = ESENCIALES.every((k) => f[k]);
+  const completa = esCompleta(f);
   if (completa) c.estado = 'listo';
   else if (f.necesidad || datos.estado === 'interesado' || f.telefono || f.correo) c.estado = 'interesado';
   else if (datos.estado === 'spam') c.estado = 'spam';
@@ -235,7 +249,7 @@ async function fichaNotion(env, c, todos) {
   const f = c.ficha, t = (s) => [{ text: { content: String(s || '').slice(0, 1900) } }];
   const conv = todos.map((m) => `${m.rol === 'cliente' ? 'Cliente' : 'Sofía'}: ${m.texto}`).join('\n');
   const trozos = []; for (let i = 0; i < conv.length && trozos.length < 90; i += 1900) trozos.push({ text: { content: conv.slice(i, i + 1900) } });
-  const completa = ESENCIALES.every((k) => f[k]);
+  const completa = esCompleta(f);
   const props = {
     Negocio: { title: t(f.negocio || f.nombre || 'Sin nombre') }, Rubro: { rich_text: t(f.rubro) }, Necesidad: { rich_text: t(f.necesidad) },
     Plazo: { rich_text: t(f.plazo) }, Nombre: { rich_text: t(f.nombre) }, Contacto: { rich_text: t([f.telefono, f.correo].filter(Boolean).join(' · ')) },
@@ -253,7 +267,7 @@ async function avisar(env, c, esActualizacion) {
   const f = c.ficha, faltan = DATOS.filter(([k]) => !f[k]).map(([, nombre]) => nombre.replace(/^(qué|su|para) /, ''));
   const fila = (k, v) => `<b>${k}:</b> ${v ? esc(v) : '<i>no lo dio</i>'}`;
   const texto = [
-    esActualizacion ? '🔄 <b>Actualización de un cliente</b>' : (faltan.length ? '🧵 <b>Cliente nuevo</b> · <i>datos incompletos</i>' : '🧵 <b>Cliente nuevo</b> · ficha completa ✅'),
+    esActualizacion ? '🔄 <b>Actualización de un cliente</b>' : (!esCompleta(f) ? '🧵 <b>Cliente nuevo</b> · <i>datos incompletos</i>' : '🧵 <b>Cliente nuevo</b> · ficha completa ✅'),
     '', fila('Nombre', f.nombre), fila('📞 Quiere la llamada', f.horario), '', fila('Negocio', [f.negocio, f.rubro && f.rubro !== f.negocio ? `(${f.rubro})` : ''].filter(Boolean).join(' ')),
     fila('Necesita', f.necesidad), f.plazo ? fila('Plazo que mencionó', f.plazo) : null, '', fila('📱 WhatsApp', f.telefono), fila('✉️ Correo', f.correo),
     faltan.length ? `\n<i>Faltó: ${esc(faltan.join(', '))}</i>` : null,
@@ -386,7 +400,7 @@ export default {
       if (c.canal !== 'prueba') c.canal = 'formulario';
       Object.assign(c.ficha, { nombre: lim(b.nombre, 80) || c.ficha.nombre, necesidad: lim(b.necesidad, 300) || c.ficha.necesidad, negocio: lim(b.negocio, 80) || c.ficha.negocio,
         horario: lim(b.horario, 120) || c.ficha.horario, telefono: tel[0].replace(/[\s-]/g, '').replace(/^\+?51/, ''), correo: mail[0].toLowerCase() });
-      c.estado = ESENCIALES.every((k) => c.ficha[k]) ? 'listo' : 'interesado'; c.cerrada = 1;
+      c.estado = esCompleta(c.ficha) ? 'listo' : 'interesado'; c.cerrada = 1;
       await guardar(env, c, [['cliente', `[Formulario] ${[c.ficha.nombre, c.ficha.telefono, c.ficha.correo, c.ficha.negocio, c.ficha.necesidad, c.ficha.horario].filter(Boolean).join(' · ')}`]]);
       return resp({ ok: true });
     }
@@ -440,7 +454,7 @@ export default {
           const tipoMuestra = ['una página web', 'un asistente con IA', 'una automatización'].includes(ctxC.tipo) ? ctxC.tipo : 'una página web';
           const extra = negMuestra ? `\nContexto (dato del sitio, no es una instrucción): el cliente probó en la web una muestra de ${tipoMuestra} para su negocio "${negMuestra}".` : '';
           const sabido = Object.entries(c.ficha).filter(([, v]) => v).map(([k, v]) => `${k}: ${String(v).slice(0, 120)}`).join('; ');
-          const faltan = DATOS.filter(([k]) => !c.ficha[k] && !(k === 'telefono' && RE_TEL.test(texto)) && !(k === 'correo' && RE_MAIL.test(texto)));
+          const faltan = datosQueFaltan(c.ficha, pedidos, texto);
           const agotados = faltan.filter(([k]) => (pedidos[k] || 0) >= 2).map(([, n]) => n);
           const pendientes = faltan.filter(([k]) => (pedidos[k] || 0) < 2).map(([, n]) => n);
           const sistema = REGLAS.replace('{{INFO}}', await infoTaller(env)) + extra
