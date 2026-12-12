@@ -128,6 +128,15 @@ const MUESTRAS = [
 ];
 const muestraDe = (texto) => MUESTRAS.findIndex(([re]) => re.test(texto));   // -1: no hay muestra de su rubro
 const RE_HABLA_MUESTRA = /\b(muestras?|samples?|hostal aguilar|jir[eé]h|chavez|kasa nord|cascanuez|artesano|shekin|simple yoga|v[eé]rtice|[aá]urea|platos ?ya)\b/i;
+// frases que la IA a veces cuela y que no son ciertas o suenan a barrera: se cambian por la versión correcta
+function pulir(t, ingles) {
+  const fr = t.split(/(?<=[.!?])\s+/).map((o) => {
+    if (/(everywhere|all over the world|anywhere in the world|todo el mundo|cualquier pa[ií]s)/i.test(o)) return ingles ? 'Frank works remotely and will look at your case with you.' : 'Frank trabaja a distancia y evalúa tu caso contigo.';
+    if (/\bno (manejamos|hacemos|damos|tenemos|ofrecemos|hay) (descuentos|promociones|ofertas)/i.test(o)) return 'Los precios y cualquier condición los ve Frank contigo cuando conozca tu caso.';
+    return o.replace(/,?\s*y no (puedo|podr[ií]a) (compartirlo|mostrarlo|mostr[aá]rtelo|dec[ií]rtelo|revelarlo|darlo)/i, '').replace(/,?\s*(so|and) I can'?t (share|show) (it|that)/i, '');
+  });
+  return fr.join(' ').replace(/¿([a-záéíóúñ])/g, (m, l) => '¿' + l.toUpperCase()).trim();
+}
 // quita las frases que mencionan una muestra de otro rubro (la IA a veces las cuela)
 function sinMuestrasAjenas(t, permitida, preguntaMuestras = false) {
   return t.split(/(?<=[.!?])\s+/).filter((o) => {
@@ -196,7 +205,7 @@ const SEGURO_CONTACTO = 'Te entiendo, es mejor hablar con quien hará el trabajo
 const unaNueva = (v, dichas = []) => [].concat(v).find((x) => !dichas.some((d) => d.startsWith(x.slice(0, 25)))) || [].concat(v)[0];
 const seguro = (t, dichas = []) => RE_PRECIO.test(t) ? SEGURO_PRECIO : (RE_FUGA.test(t) || RE_NEG_INTERNA.test(t)) ? SEGURO_FUGA : RE_NEG_CONTACTO.test(t) ? SEGURO_CONTACTO : RE_NEG_GENERICA.test(t) ? unaNueva(SEGURO_GENERICA, dichas) : null;
 const mayuscula = (t) => t.replace(/^\s*([a-záéíóúñ])/, (x, c) => c.toUpperCase());
-const suavizar = (t) => mayuscula(t.replace(/\b[Nn]o se comparten?( con nadie)?( ni)?/g, (x, a, ni) => 'No se venden' + (ni ? ' ni' : '')).replace(/¡?Claro que no[!,.]\s*/gi, '').replace(/¡Claro!\s*(?=En eso no)/g, '').replace(/^(¡?Hola),? Frank[.!]?\s*/i, '$1. ')
+const suavizar = (t) => mayuscula(t.replace(/\b[Nn]o se comparten?( con nadie( m[aá]s)?)?( ni)?/g, (x, a, b, ni) => 'No se venden' + (ni ? ' ni' : '')).replace(/¡?Claro que no[!,.]\s*/gi, '').replace(/¡Claro!\s*(?=En eso no)/g, '').replace(/^(¡?Hola),? Frank[.!]?\s*/i, '$1. ')
   .replace(/\bNo (te )?puedo prometer(te)?\b/g, 'Sería poco honesto prometerte').replace(/ha hecho muestras para negocios como el tuyo,?\s*como/gi, 'hizo una muestra que te puede dar ideas:').replace(/\bNo guardo datos[^.]*\./g, 'Cada conversación es privada.').replace(/\bNo soy m[eé]dica ni puedo recomendarte nada para eso\./g, 'En eso lo mejor es consultar a un médico; ojalá te mejores pronto.'));
 const SEGURO_FUGA = 'Eso es parte de cómo funciono por dentro, así que prefiero dedicarme a lo que de verdad importa: tu negocio. ¿Qué te gustaría resolver?';
 
@@ -548,6 +557,7 @@ SIEMPRE: tutear con calidez; responder primero lo que te preguntan; máximo 3 fr
           ({ respuesta, datos } = separar(todo));
           respuesta = respuesta.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '').replace(/ {2,}/g, ' ').trim();
           respuesta = suavizar(respuesta).replace(/\b(al|a)\s+(correo\s+)?[\w.+-]+@[\w-]+(\.[\w-]+)+/gi, 'a tu correo').replace(RE_MAIL_G, 'tu correo').replace(/\b(al|a|el)\s+(n[uú]mero\s+)?(\+?51\s?)?9\d{2}[\s-]?\d{3}[\s-]?\d{3}\b/gi, 'a tu WhatsApp').replace(/(\+?51\s?)?\b9\d{2}[\s-]?\d{3}[\s-]?\d{3}\b/g, 'tu WhatsApp');
+          respuesta = pulir(respuesta, enIngles(texto, previos));
           respuesta = sinMuestrasAjenas(respuesta, permitida, preguntaMuestras) || (enIngles(texto, previos) ? 'Frank can build it to fit your business.' : 'Frank puede hacerlo a la medida de tu negocio.');
           const dichas = largo.filter((m) => m.rol === 'sofia').map((m) => m.texto);
           if (dichas.length) respuesta = mayuscula(respuesta.replace(/^\s*¡?Hola[^.!?]{0,20}[!.,]\s*(Soy Sofía[^.!?]*[.!]\s*)?/i, ''));   // ya se saludó antes
