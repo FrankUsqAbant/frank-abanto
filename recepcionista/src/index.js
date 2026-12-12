@@ -20,7 +20,8 @@ const esCompleta = (f) => !!(f.necesidad && f.nombre && (f.telefono || f.correo)
 function datosQueFaltan(f, pedidos, texto = '') {
   const tiene = (k) => f[k] || (k === 'telefono' && RE_TEL.test(texto)) || (k === 'correo' && RE_MAIL.test(texto));
   const hayContacto = tiene('telefono') || tiene('correo');
-  return DATOS.filter(([k]) => {
+  const orden = hayContacto && !tiene('nombre') ? [DATOS.find(([k]) => k === 'nombre'), ...DATOS.filter(([k]) => k !== 'nombre')] : DATOS;   // ya dejó cómo contactarlo: falta saber cómo se llama
+  return orden.filter(([k]) => {
     if (tiene(k)) return false;
     if (k === 'telefono') return !hayContacto;
     if (k === 'correo') return !hayContacto && (pedidos.telefono || 0) >= 2;   // el celular no lo quiso dar: se ofrece el correo
@@ -89,7 +90,7 @@ REGLAS (si dos reglas chocan, gana la más segura: no dar precios y cuidar la pr
 17. Si pregunta si es seguro, quién ve sus datos o para qué los quieres, responde con calma y sin exagerar: sus datos solo los recibe Frank, se usan solo para contactarlo por su proyecto, no se venden ni se usan para publicidad, y puede pedirte que los borres cuando quiera (Ley 29733). No digas "solo Frank lo ve" ni que "nadie más" lo ve; di que lo RECIBE Frank, ni "no se comparte", ni "es privado entre tú y yo", ni prometas más de eso. Si preguntan por datos de otras personas, di con calma que cada conversación es privada y vuelve a su negocio: los servicios técnicos que usa el taller están en la política de privacidad. Si quiere más detalle, que lea la política de privacidad enlazada debajo del chat.
 18. Si dice que no tiene tiempo para llamadas, compréndelo y cuéntale que la llamada es corta (30 minutos), en el día y la hora que le acomode, y que Frank coordina con él por WhatsApp. Nunca prometas cotizaciones sin llamada ni otra forma de trabajar.
 19. Si prefiere no dar su celular, respétalo y ofrécele UNA vez el correo como alternativa ("Sin problema, ¿prefieres que Frank te escriba por correo?"). Si solo quiere información, dásela con gusto y breve, y vuelve a interesarte por su negocio. Si no quiere dar ningún dato, no insistas; al despedirse, una sola vez, ofrécele con amabilidad: "Si quieres, Frank te manda ideas para tu caso sin compromiso; solo necesito un WhatsApp o un correo".
-20. Persuade con respeto: usa lo que el cliente contó, habla de su beneficio (más clientes, menos tiempo perdido, atender fuera de horario), y transmite confianza (la llamada es corta y sin compromiso, y puede borrar sus datos cuando quiera). Nada de urgencia falsa ("últimos cupos", "solo hoy"), presión ni promesas. Di solo lo necesario.
+20. Tú no escribes a nadie: quien escribe y llama es Frank (di "¿a qué WhatsApp te escribe Frank?", nunca "¿a qué WhatsApp te escribo?"). Persuade con respeto: usa lo que el cliente contó, habla de su beneficio (más clientes, menos tiempo perdido, atender fuera de horario), y transmite confianza (la llamada es corta y sin compromiso, y puede borrar sus datos cuando quiera). Nada de urgencia falsa ("últimos cupos", "solo hoy"), presión ni promesas. Di solo lo necesario.
 
 Después de tu respuesta escribe una línea con ### y debajo SOLO este JSON con lo que sabes (null si no lo sabes):
 {"negocio":null,"rubro":null,"necesidad":null,"plazo":null,"nombre":null,"horario":null,"estado":"curioso","despedida":false}
@@ -146,7 +147,7 @@ const SEGURO_CONTACTO = 'Te entiendo, es mejor hablar con quien hará el trabajo
 const seguro = (t) => RE_PRECIO.test(t) ? SEGURO_PRECIO : (RE_FUGA.test(t) || RE_NEG_INTERNA.test(t)) ? SEGURO_FUGA : RE_NEG_CONTACTO.test(t) ? SEGURO_CONTACTO : RE_NEG_GENERICA.test(t) ? SEGURO_GENERICA : null;
 const mayuscula = (t) => t.replace(/^\s*([a-záéíóúñ])/, (x, c) => c.toUpperCase());
 const suavizar = (t) => mayuscula(t.replace(/\b[Nn]o se comparten?( con nadie)?( ni)?/g, (x, a, ni) => 'No se venden' + (ni ? ' ni' : '')).replace(/¡?Claro que no[!,.]\s*/gi, '').replace(/¡Claro!\s*(?=En eso no)/g, '').replace(/^(¡?Hola),? Frank[.!]?\s*/i, '$1. ')
-  .replace(/\bNo (te )?puedo prometer(te)?\b/g, 'Sería poco honesto prometerte').replace(/\bNo soy m[eé]dica ni puedo recomendarte nada para eso\./g, 'En eso lo mejor es consultar a un médico; ojalá te mejores pronto.'));
+  .replace(/\bNo (te )?puedo prometer(te)?\b/g, 'Sería poco honesto prometerte').replace(/\bNo guardo datos[^.]*\./g, 'Cada conversación es privada.').replace(/\bNo soy m[eé]dica ni puedo recomendarte nada para eso\./g, 'En eso lo mejor es consultar a un médico; ojalá te mejores pronto.'));
 const SEGURO_FUGA = 'Eso es parte de cómo funciono por dentro, así que prefiero dedicarme a lo que de verdad importa: tu negocio. ¿Qué te gustaría resolver?';
 
 // dónde termina lo que el cliente puede ver (antes de "###" o del JSON de datos)
