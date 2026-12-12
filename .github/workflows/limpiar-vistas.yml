@@ -22,8 +22,9 @@ jobs:
         run: |
           set -euo pipefail
           api() { curl -sS -H "Authorization: Bearer $CF_TOKEN" "$@"; }
-          CUENTA=$(api "https://api.cloudflare.com/client/v4/accounts" | jq -r '.result[0].id')
-          [ -n "$CUENTA" ] && [ "$CUENTA" != "null" ] || { echo "No se pudo leer la cuenta"; exit 1; }
+          CUENTA=$(api "https://api.cloudflare.com/client/v4/accounts" | jq -r '.result[0].id // empty')
+          [ -n "$CUENTA" ] || CUENTA=$(api "https://api.cloudflare.com/client/v4/memberships" | jq -r '.result[0].account.id // empty')
+          [ -n "$CUENTA" ] || { echo "No se pudo leer la cuenta"; api "https://api.cloudflare.com/client/v4/memberships" | jq -c '.errors'; exit 1; }
           BASE="https://api.cloudflare.com/client/v4/accounts/$CUENTA/pages/projects/$PROYECTO"
           PROD=$(api "$BASE" | jq -r '.result.canonical_deployment.id')
           echo "Producción actual (no se toca): $PROD"
@@ -31,6 +32,7 @@ jobs:
           pagina=1
           while :; do
             r=$(api "$BASE/deployments?env=preview&per_page=25&page=$pagina")
+            echo "$r" | jq -e '.success' >/dev/null || { echo "Error de Cloudflare:"; echo "$r" | jq -c '.errors'; exit 1; }
             n=$(echo "$r" | jq '.result | length')
             [ "$n" -gt 0 ] || break
             echo "$r" | jq -r '.result[] | select(.environment=="preview") | "\(.id) \(.deployment_trigger.metadata.branch) \(.created_on[0:10])"' >> lista.txt
