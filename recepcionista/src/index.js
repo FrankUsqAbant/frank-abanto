@@ -24,7 +24,7 @@ function datosQueFaltan(f, pedidos, texto = '') {
   return orden.filter(([k]) => {
     if (tiene(k)) return false;
     if (k === 'telefono') return !hayContacto;
-    if (k === 'correo') return !hayContacto && (pedidos.telefono || 0) >= 2;   // el celular no lo quiso dar: se ofrece el correo
+    if (k === 'correo') return !hayContacto && (pedidos.telefono || 0) >= 9;   // el celular no lo quiso dar: se ofrece el correo
     if (k === 'horario') return hayContacto;   // sin forma de contacto, no tiene sentido pedir la hora de la llamada
     return true;
   });
@@ -115,7 +115,8 @@ function sinRepetir(respuesta, f, pedidos) {
   const m = respuesta.match(/([^.!?¡¿]*¿?[^.!?¡¿]*\?)\s*$/); if (!m) return respuesta;   // la pregunta final
   const pide = Object.entries(PEDIDO).find(([k, re]) => re.test(m[1]) && (f[k] || (pedidos[k] || 0) >= 2 || (k === 'correo' && f.telefono) || (k === 'telefono' && f.correo)));
   if (!pide) return respuesta;
-  return [respuesta.slice(0, m.index).trim(), siguientePregunta(f, pedidos, RE_INGLES.test(respuesta))].filter(Boolean).join(' ');
+  const resto = respuesta.slice(0, m.index).trim().replace(/(^|[.!?])\s*(¡?sin problema|claro|perfecto|genial|entiendo)[^.!?]{0,15}[.!?]\s*$/i, '$1').trim();
+  return /\?\s*$/.test(resto) ? resto : [resto, siguientePregunta(f, pedidos, RE_INGLES.test(respuesta))].filter(Boolean).join(' ');
 }
 function siguientePregunta(f, pedidos, ingles = false) {
   const preg = { negocio: '¿Me cuentas qué negocio tienes?', necesidad: '¿Qué te gustaría mejorar o resolver en tu negocio?',
@@ -167,8 +168,8 @@ function contarPedidos(previos) {
   const n = {};
   const NO_QUIERE = /(prefiero no|no (quiero|voy a|deseo) (dar|darte|pasar|compartir)|tampoco|sin dar|no tengo (correo|e-?mail)|rather not|don'?t want to (give|share))/i;
   for (const m of previos) {
-    if (m.rol === 'cliente' && NO_QUIERE.test(m.texto)) {   // "prefiero no dar mi número": ese dato queda como ya pedido dos veces
-      if (/(n[uú]mero|celular|whats|tel[eé]fono|phone)/i.test(m.texto)) n.telefono = 9;
+    if (m.rol === 'cliente' && (NO_QUIERE.test(m.texto) || /\b(mejor no|todav[ií]a no|no doy (datos|mi))/i.test(m.texto))) {   // "prefiero no dar mi número": ese dato queda como ya pedido dos veces
+      if (/(n[uú]mero|celular|whats|tel[eé]fono|phone|datos)/i.test(m.texto)) n.telefono = 9;
       if (/(correo|e-?mail|mail)/i.test(m.texto)) n.correo = 9;
       if (/(nombre|name)/i.test(m.texto)) n.nombre = 9;
     }
@@ -488,8 +489,8 @@ export default {
           respuesta = respuesta.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '').replace(/ {2,}/g, ' ').trim();
           respuesta = suavizar(respuesta);
           if (!RE_HORA.test(texto) && !largo.some((m) => m.rol === 'cliente' && RE_HORA.test(m.texto)) && /(anoto|anot[eé]|apunto)[^.!?]{0,40}(prefieres|te queda|para el|para las)[^.!?]*/i.test(respuesta)) {   // dijo una hora que el cliente nunca dio
-            respuesta = respuesta.replace(/[^.!?]*(anoto|anot[eé]|apunto)[^.!?]{0,40}(prefieres|te queda|para el|para las)[^.!?]*[.!?]?/i, '').replace(/[^.!?]*Frank te escribe en menos de 24 horas para confirmar[^.!?]*[.!?]?/i, '').trim();
-            respuesta = [respuesta, siguientePregunta(c.ficha, pedidos)].filter(Boolean).join(' ');
+            respuesta = respuesta.replace(/[^.!?]*(anoto|anot[eé]|apunto)[^.!?]{0,40}(prefieres|te queda|para el|para las)[^.!?]*[.!?]?/i, '').replace(/[^.!?]*(Frank|[ÉE]l) te (escribe|contacta) en menos de 24 horas para confirmar[^.!?]*[.!?]?/i, '').trim();
+            if (!/\b(chau|adi[oó]s|bye|hasta luego|nos vemos)\b/i.test(texto)) respuesta = [respuesta, siguientePregunta(c.ficha, pedidos)].filter(Boolean).join(' ');
           }
           if (!RE_INGLES.test(texto) && /\b(that'?s|my job|i can|your business|what (type|kind))\b/i.test(respuesta)) respuesta = SEGURO_FUGA;   // le escribieron en español: responde en español
           if (seguro(respuesta)) respuesta = [seguro(respuesta), siguientePregunta(c.ficha, pedidos)].filter(Boolean).join(' ');   // frase amable + el siguiente dato que falta
