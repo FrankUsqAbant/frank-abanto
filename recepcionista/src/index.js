@@ -111,12 +111,17 @@ const FRECUENTES = [
   [/^(?=.*\b(qu[eé] (servicios|hacen|haces|ofrecen)|en qu[eé] (me )?(ayudan|puede ayudar))(?![\wáéíóúñ])).{0,90}$/i, 'Frank hace páginas web, asistentes con IA que atienden por ti, automatizaciones para dejar de hacer tareas a mano, integraciones entre tus herramientas y paneles con los números de tu negocio.'],
   [/^\s*solo estoy mirando\s*$/i, 'Claro, mira con calma. Si te animas, aquí estoy para ayudarte.'],
 ];
+function agregarPregunta(texto, pregunta) {
+  if (!pregunta || /\?\s*$/.test(texto)) return texto;
+  const yaEsta = Object.values(PEDIDO).some((re) => re.test(pregunta) && re.test((texto.match(/[^.!?¡]*\?/g) || []).join(' ')));
+  return yaEsta ? texto : [texto, pregunta].filter(Boolean).join(' ');
+}
 function sinRepetir(respuesta, f, pedidos) {
   const m = respuesta.match(/([^.!?¡¿]*¿?[^.!?¡¿]*\?)\s*$/); if (!m) return respuesta;   // la pregunta final
   const pide = Object.entries(PEDIDO).find(([k, re]) => re.test(m[1]) && (f[k] || (pedidos[k] || 0) >= 2 || (k === 'correo' && f.telefono) || (k === 'telefono' && f.correo)));
   if (!pide) return respuesta;
   const resto = respuesta.slice(0, m.index).trim().replace(/(^|[.!?])\s*(¡?sin problema|claro|perfecto|genial|entiendo)[^.!?]{0,15}[.!?]\s*$/i, '$1').trim();
-  return /\?\s*$/.test(resto) ? resto : [resto, siguientePregunta(f, pedidos, RE_INGLES.test(respuesta))].filter(Boolean).join(' ');
+  return agregarPregunta(resto, siguientePregunta(f, pedidos, RE_INGLES.test(respuesta)));
 }
 function siguientePregunta(f, pedidos, ingles = false) {
   const preg = { negocio: '¿Me cuentas qué negocio tienes?', necesidad: '¿Qué te gustaría mejorar o resolver en tu negocio?',
@@ -488,13 +493,14 @@ export default {
           ({ respuesta, datos } = separar(todo));
           respuesta = respuesta.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '').replace(/ {2,}/g, ' ').trim();
           respuesta = suavizar(respuesta);
+          const fYa = { ...c.ficha }; if (RE_TEL.test(delCliente)) fYa.telefono = 1; if (RE_MAIL.test(delCliente)) fYa.correo = 1;
           if (!RE_HORA.test(texto) && !largo.some((m) => m.rol === 'cliente' && RE_HORA.test(m.texto)) && /(anoto|anot[eé]|apunto)[^.!?]{0,40}(prefieres|te queda|para el|para las)[^.!?]*/i.test(respuesta)) {   // dijo una hora que el cliente nunca dio
             respuesta = respuesta.replace(/[^.!?]*(anoto|anot[eé]|apunto)[^.!?]{0,40}(prefieres|te queda|para el|para las)[^.!?]*[.!?]?/i, '').replace(/[^.!?]*(Frank|[ÉE]l) te (escribe|contacta) en menos de 24 horas para confirmar[^.!?]*[.!?]?/i, '').trim();
-            if (!/\b(chau|adi[oó]s|bye|hasta luego|nos vemos)\b/i.test(texto)) respuesta = [respuesta, siguientePregunta(c.ficha, pedidos)].filter(Boolean).join(' ');
+            if (!/\b(chau|adi[oó]s|bye|hasta luego|nos vemos)\b/i.test(texto)) respuesta = agregarPregunta(respuesta, siguientePregunta(fYa, pedidos));
           }
           if (!RE_INGLES.test(texto) && /\b(that'?s|my job|i can|your business|what (type|kind))\b/i.test(respuesta)) respuesta = SEGURO_FUGA;   // le escribieron en español: responde en español
-          if (seguro(respuesta)) respuesta = [seguro(respuesta), siguientePregunta(c.ficha, pedidos)].filter(Boolean).join(' ');   // frase amable + el siguiente dato que falta
-          else { const fYa = { ...c.ficha }; if (RE_TEL.test(delCliente)) fYa.telefono = 1; if (RE_MAIL.test(delCliente)) fYa.correo = 1; respuesta = sinRepetir(respuesta, fYa, pedidos); }
+          if (seguro(respuesta)) respuesta = agregarPregunta(seguro(respuesta), siguientePregunta(fYa, pedidos));   // frase amable + el siguiente dato que falta
+          else respuesta = sinRepetir(respuesta, fYa, pedidos);
           await enviar({ t: 'reemplazar', d: respuesta });   // el texto final y limpio (por si algo llegó a medias)
         }
         if (!respuesta) {   // sin IA: el sitio muestra el formulario de respaldo
