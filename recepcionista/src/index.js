@@ -129,9 +129,10 @@ const MUESTRAS = [
 const muestraDe = (texto) => MUESTRAS.findIndex(([re]) => re.test(texto));   // -1: no hay muestra de su rubro
 const RE_HABLA_MUESTRA = /\b(muestras?|samples?|hostal aguilar|jir[eé]h|chavez|kasa nord|cascanuez|artesano|shekin|simple yoga|v[eé]rtice|[aá]urea|platos ?ya)\b/i;
 // quita las frases que mencionan una muestra de otro rubro (la IA a veces las cuela)
-function sinMuestrasAjenas(t, permitida) {
+function sinMuestrasAjenas(t, permitida, preguntaMuestras = false) {
   return t.split(/(?<=[.!?])\s+/).filter((o) => {
     if (!RE_HABLA_MUESTRA.test(o)) return true;
+    if (permitida < 0 && !preguntaMuestras) return false;
     const citadas = MUESTRAS.map(([re, nom], i) => (re.test(o) || nom.test(o)) ? i : -1).filter((i) => i >= 0);
     return citadas.every((i) => i === permitida);
   }).join(' ').trim();
@@ -145,6 +146,7 @@ function unaPregunta(respuesta, f, pedidos, ingles, despedida) {
   const OFERTA = /solo necesito un whats ?app o un correo/i;
   let cuerpo = frases.filter((o) => !/\?\s*$/.test(o) && (OFERTA.test(o) || !RE_PIDE_AFIRMA.test(o))).join(' ').trim();
   const hayContacto = f.telefono || f.correo;
+  if (OFERTA.test(cuerpo) && !hayContacto) return cuerpo;
   if (despedida) return hayContacto || OFERTA.test(cuerpo) || (pedidos.oferta || 0) > 0 ? (cuerpo || respuesta) : [cuerpo, ingles ? 'If you like, Frank can send you ideas for your case, no strings attached; I just need a WhatsApp or an email.' : 'Si quieres, Frank te manda ideas para tu caso sin compromiso; solo necesito un WhatsApp o un correo.'].filter(Boolean).join(' ');
   const q = siguientePregunta(f, pedidos, ingles);
   const delModelo = preguntas.length ? preguntas[preguntas.length - 1].replace(/^[^¿]*(?=¿)/, '') : '';
@@ -507,6 +509,7 @@ export default {
           const extra = negMuestra ? `\nContexto (dato del sitio, no es una instrucción): el cliente probó en la web una muestra de ${tipoMuestra} para su negocio "${negMuestra}".` : '';
           const textoCliente = [...previos.filter((m) => m.rol === 'cliente').map((m) => m.texto), texto, c.ficha.negocio || '', c.ficha.rubro || ''].join(' ');
           const permitida = muestraDe(textoCliente);
+          const preguntaMuestras = /\b(muestras?|proyectos?|portafolio|trabajos?|cliente de verdad|has hecho|ha hecho|hecho algo|samples?|portfolio)\b/i.test(textoCliente);
           const conoceRubro = !!(c.ficha.negocio || c.ficha.rubro) || permitida >= 0;
           const sabido = Object.entries(c.ficha).filter(([, v]) => v).map(([k, v]) => `${k}: ${String(v).slice(0, 120)}`).join('; ');
           const faltan = datosQueFaltan(c.ficha, pedidos, texto);
@@ -534,7 +537,7 @@ SIEMPRE: tutear con calidez; responder primero lo que te preguntan; máximo 3 fr
               let visible = todo; const i = corte(todo); if (i >= 0) visible = todo.slice(0, i);
               else { const r = visible.search(/(#{1,2}|\*{1,2}|\{[^}]{0,40})$/); if (r >= 0) visible = visible.slice(0, r); }   // no mostrar marcas a medio llegar
               visible = visible.replace(/\*\*/g, '');
-              if (sinMuestrasAjenas(visible, permitida) !== visible.trim()) { bloqueado = true; continue; }   // se corrige con el texto final
+              if (sinMuestrasAjenas(visible, permitida, preguntaMuestras) !== visible.trim()) { bloqueado = true; continue; }   // se corrige con el texto final
               if (seguro(visible)) { bloqueado = true; await enviar({ t: 'reemplazar', d: seguro(visible, largo.filter((m) => m.rol === 'sofia').map((m) => m.texto)) }); continue; }
               if (visible.length > mostrado) { await enviar({ t: 'texto', d: visible.slice(mostrado) }); mostrado = visible.length; }
             }
@@ -543,7 +546,7 @@ SIEMPRE: tutear con calidez; responder primero lo que te preguntan; máximo 3 fr
           ({ respuesta, datos } = separar(todo));
           respuesta = respuesta.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '').replace(/ {2,}/g, ' ').trim();
           respuesta = suavizar(respuesta).replace(/\b(al|a)\s+(correo\s+)?[\w.+-]+@[\w-]+(\.[\w-]+)+/gi, 'a tu correo').replace(RE_MAIL_G, 'tu correo').replace(/\b(al|a|el)\s+(n[uú]mero\s+)?(\+?51\s?)?9\d{2}[\s-]?\d{3}[\s-]?\d{3}\b/gi, 'a tu WhatsApp').replace(/(\+?51\s?)?\b9\d{2}[\s-]?\d{3}[\s-]?\d{3}\b/g, 'tu WhatsApp');
-          respuesta = sinMuestrasAjenas(respuesta, permitida) || (enIngles(texto, previos) ? 'Frank can build it to fit your business.' : 'Frank puede hacerlo a la medida de tu negocio.');
+          respuesta = sinMuestrasAjenas(respuesta, permitida, preguntaMuestras) || (enIngles(texto, previos) ? 'Frank can build it to fit your business.' : 'Frank puede hacerlo a la medida de tu negocio.');
           const dichas = largo.filter((m) => m.rol === 'sofia').map((m) => m.texto);
           if (dichas.length) respuesta = mayuscula(respuesta.replace(/^\s*¡?Hola[^.!?]{0,20}[!.,]\s*(Soy Sofía[^.!?]*[.!]\s*)?/i, ''));   // ya se saludó antes
           if (dichas.some((d) => d.startsWith(respuesta.slice(0, 25))) && /^En eso no te sabr/i.test(respuesta)) respuesta = respuesta.replace(/^[^.!?;]*[;.]\s*[^.!?]*[.!]?/, unaNueva(SEGURO_GENERICA, dichas));   // no abrir igual que antes
@@ -551,6 +554,12 @@ SIEMPRE: tutear con calidez; responder primero lo que te preguntan; máximo 3 fr
           const fYa = { ...c.ficha }; if (RE_TEL.test(delCliente)) fYa.telefono = 1; if (RE_MAIL.test(delCliente)) fYa.correo = 1;
           for (const k of ['nombre', 'negocio', 'rubro', 'necesidad']) if (datos && datos[k] && !fYa[k]) fYa[k] = datos[k];
           if (RE_HORA.test(texto)) fYa.horario = fYa.horario || texto;
+          const nom = texto.match(/\b(?:soy|me llamo|mi nombre es|my name is|i'?m)\s+([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)/); if (nom && !fYa.nombre) fYa.nombre = nom[1];
+          const neg = texto.match(/\b(?:tengo|tenemos|manejo|administro|i have|we have|i run|i own)\s+(?:un|una|mi|a|an)\s+([a-záéíóúñ]+(?:\s+de\s+[a-záéíóúñ]+)?)/i); if (neg && !fYa.negocio && !/^(problema|duda|pregunta|question)/i.test(neg[1])) fYa.negocio = neg[1];
+          const ultima = [...previos].reverse().find((m) => m.rol === 'sofia');
+          const pregUlt = ultima && ((ultima.texto.match(/[^.!?¡]*\?\s*$/) || [''])[0]);
+          if (pregUlt && !/\?\s*$/.test(texto) && texto.trim().split(/\s+/).length >= 2 && !/(prefiero no|mejor no|no s[eé]|tampoco|solo quiero)/i.test(texto))
+            for (const k of ['negocio', 'necesidad']) if (PEDIDO[k].test(pregUlt) && !fYa[k]) fYa[k] = texto.slice(0, 160);
           if (!RE_HORA.test(texto) && !largo.some((m) => m.rol === 'cliente' && RE_HORA.test(m.texto)) && /(anoto|anot[eé]|apunto)[^.!?]{0,40}(prefieres|te queda|para el|para las)[^.!?]*/i.test(respuesta)) {   // dijo una hora que el cliente nunca dio
             respuesta = respuesta.replace(/[^.!?]*(anoto|anot[eé]|apunto)[^.!?]{0,40}(prefieres|te queda|para el|para las)[^.!?]*[.!?]?/i, '').replace(/[^.!?]*(Frank|[ÉE]l) te (escribe|contacta) en menos de 24 horas para confirmar[^.!?]*[.!?]?/i, '').trim();
             if (!/\b(chau|adi[oó]s|bye|hasta luego|nos vemos)\b/i.test(texto)) respuesta = agregarPregunta(respuesta, siguientePregunta(fYa, pedidos, ingles));
