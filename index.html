@@ -986,13 +986,14 @@ void main(){
   if (quieto || !matchMedia('(hover:hover) and (pointer:fine) and (min-width:861px)').matches) return;
   const v = document.getElementById('visor'), esc = [...v.children], lista = document.querySelector('.lista');
   let tx = 0, ty = 0, x = 0, y = 0, on = false;
-  let fila = null;   // el visor se queda a la altura de la fila activa: así no tapa el título de la siguiente
-  [...lista.children].forEach((li, i) => li.addEventListener('pointerenter', () => { fila = li; esc.forEach((e, j) => e.classList.toggle('act', i === j)); }));
-  lista.addEventListener('pointermove', e => { const r = (fila || lista).getBoundingClientRect(); tx = e.clientX > innerWidth * .55 ? e.clientX - 266 : e.clientX + 30; ty = r.top + r.height / 2 - 75; if (!on) { x = tx; y = ty; on = true; v.classList.add('on'); } if (!rafV) rafV = requestAnimationFrame(mover); });
+  let fila = null;   // el visor se coloca a la altura de su fila, justo después del título: no tapa ningún título
+  function objetivo(){ const r = fila.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(fila.querySelector('h3')); tx = Math.min(g.getBoundingClientRect().right + 40, innerWidth - 260); ty = r.top + r.height / 2 - 75; }
+  [...lista.children].forEach((li, i) => li.addEventListener('pointerenter', () => { fila = li; esc.forEach((e, j) => e.classList.toggle('act', i === j)); objetivo(); if (on && !rafV) rafV = requestAnimationFrame(mover); }));
+  lista.addEventListener('pointermove', () => { if (on || !fila) return; objetivo(); x = tx; y = ty; on = true; v.classList.add('on'); if (!rafV) rafV = requestAnimationFrame(mover); });
   lista.addEventListener('pointerleave', () => { on = false; v.classList.remove('on'); });
-  addEventListener('scroll', () => { if (!on || !fila) return; const r = fila.getBoundingClientRect(); ty = r.top + r.height / 2 - 75; if (!rafV) rafV = requestAnimationFrame(mover); }, {passive: true});
+  addEventListener('scroll', () => { if (!on || !fila) return; objetivo(); if (!rafV) rafV = requestAnimationFrame(mover); }, {passive: true});
   let rafV = 0;
-  function mover(){ x += (tx - x) * .14; y += (ty - y) * .14; v.style.transform = `translate3d(${x}px,${y}px,0) rotate(${(tx - x) * .04}deg)`; rafV = on ? requestAnimationFrame(mover) : 0; }
+  function mover(){ x += (tx - x) * .14; y += (ty - y) * .14; if (Math.abs(tx - x) + Math.abs(ty - y) < .3) { x = tx; y = ty; } v.style.transform = `translate3d(${x}px,${y}px,0) rotate(${(tx - x) * .04}deg)`; rafV = on && (x !== tx || y !== ty) ? requestAnimationFrame(mover) : 0; }
 })();
 
 /* ============ proyectos: las capturas se inclinan hacia el cursor ============ */
