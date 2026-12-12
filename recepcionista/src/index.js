@@ -130,8 +130,9 @@ const SEGURO_GENERICA = 'En eso no te sabría ayudar bien; lo mío es ayudarte c
 const RE_NEG_CONTACTO = /(no (te )?puedo|no comparto)[^.]{0,30}(n[uú]mero|contacto|whats ?app|celular|correo)/i;
 const SEGURO_CONTACTO = 'Te entiendo, es mejor hablar con quien hará el trabajo. Por eso Frank te escribe él mismo, a tu celular, en menos de 24 horas. Yo solo le dejo listo tu caso.';
 const seguro = (t) => RE_PRECIO.test(t) ? SEGURO_PRECIO : (RE_FUGA.test(t) || RE_NEG_INTERNA.test(t)) ? SEGURO_FUGA : RE_NEG_CONTACTO.test(t) ? SEGURO_CONTACTO : RE_NEG_GENERICA.test(t) ? SEGURO_GENERICA : null;
-const suavizar = (t) => t.replace(/\b[Nn]o se comparten?( con nadie)?( ni)?/g, (x, a, ni) => 'No se venden' + (ni ? ' ni' : '')).replace(/¡?Claro que no[!,.]\s*/gi, '').replace(/¡Claro!\s*(?=En eso no)/g, '').replace(/^(¡?Hola),? Frank[.!]?\s*/i, '$1. ')
-  .replace(/\bNo (te )?puedo prometer(te)?\b/g, 'Sería poco honesto prometerte').replace(/\bNo soy m[eé]dica ni puedo recomendarte nada para eso\./g, 'En eso lo mejor es consultar a un médico; ojalá te mejores pronto.');
+const mayuscula = (t) => t.replace(/^\s*([a-záéíóúñ])/, (x, c) => c.toUpperCase());
+const suavizar = (t) => mayuscula(t.replace(/\b[Nn]o se comparten?( con nadie)?( ni)?/g, (x, a, ni) => 'No se venden' + (ni ? ' ni' : '')).replace(/¡?Claro que no[!,.]\s*/gi, '').replace(/¡Claro!\s*(?=En eso no)/g, '').replace(/^(¡?Hola),? Frank[.!]?\s*/i, '$1. ')
+  .replace(/\bNo (te )?puedo prometer(te)?\b/g, 'Sería poco honesto prometerte').replace(/\bNo soy m[eé]dica ni puedo recomendarte nada para eso\./g, 'En eso lo mejor es consultar a un médico; ojalá te mejores pronto.'));
 const SEGURO_FUGA = 'Eso es parte de cómo funciono por dentro, así que prefiero dedicarme a lo que de verdad importa: tu negocio. ¿Qué te gustaría resolver?';
 
 // dónde termina lo que el cliente puede ver (antes de "###" o del JSON de datos)
