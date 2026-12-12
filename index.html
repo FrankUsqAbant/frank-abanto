@@ -1375,7 +1375,7 @@ let enviar = async function (texto, saludo){
       else if (!escrito) { pintar('Se me enredó el hilo. ¿Me lo repites?'); }
     }
   } catch (e) {
-    pintar('No pude conectarme ahora. Déjame tus datos y Frank te escribe.'); formularioRespaldo();
+    pintar('Perdona, no pude conectarme. Si me dejas tus datos aquí abajo, Frank te escribe en menos de 24 horas.'); formularioRespaldo();
   }
   ocupada = false; $('enviar').disabled = false;
 };
@@ -1397,7 +1397,7 @@ function recepcionista(){
   abrirSofia(`Hola, soy Sofía, la asistente del taller de Frank (un asistente con IA). ¿Te lo hago de verdad? Cuéntame un poco de ${nombre}: ¿qué te gustaría resolver con ${TIPOS[ultimoTipo]}?`,
     ['Sí, quiero cotizar', '¿Cómo trabaja Frank?', 'Solo estoy mirando']);
 }
-$('txt').addEventListener('focus', () => { if (!abierta) abrirSofia('Hola, soy Sofía, la asistente del taller de Frank (un asistente con IA). ¿Qué negocio tienes y qué te gustaría resolver?', ['Quiero una página web', 'Quiero un asistente con IA', 'Quiero automatizar algo']); });
+$('txt').addEventListener('focus', () => { if (!abierta) abrirSofia('Hola, soy Sofía, la asistente del taller de Frank (un asistente con IA). Qué gusto tenerte por aquí. ¿Me cuentas qué negocio tienes y qué te gustaría resolver?', ['Quiero una página web', 'Quiero un asistente con IA', 'Quiero automatizar algo']); });
 $('charla').addEventListener('submit', e => { e.preventDefault(); const s = saludoPendiente; saludoPendiente = null; enviar($('txt').value, s); });
 const enviarChip = enviar; enviar = (t, s) => { if (saludoPendiente && !s) { s = saludoPendiente; saludoPendiente = null; } return enviarChip(t, s); };
 
@@ -1428,7 +1428,7 @@ function abrirSola(){
   if (neg && neg.trim()) nombre = neg.trim();
   abrirSofia(neg && neg.trim()
     ? `Hola, soy Sofía, la asistente del taller de Frank (un asistente con IA). Cuéntame de ${nombre}: ¿qué te gustaría resolver?`
-    : 'Hola, soy Sofía, la asistente del taller de Frank (un asistente con IA). ¿Qué negocio tienes y qué te gustaría resolver?',
+    : 'Hola, soy Sofía, la asistente del taller de Frank (un asistente con IA). Qué gusto tenerte por aquí. ¿Me cuentas qué negocio tienes y qué te gustaría resolver?',
     ['Quiero una página web', 'Quiero un asistente con IA', 'Quiero automatizar algo']);
   $('recep').scrollIntoView({behavior: quieto ? 'auto' : 'smooth', block: 'center'});
   setTimeout(() => $('txt').focus({preventScroll: true}), quieto ? 0 : 600);
