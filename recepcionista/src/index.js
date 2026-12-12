@@ -116,12 +116,12 @@ function agregarPregunta(texto, pregunta) {
   const yaEsta = Object.values(PEDIDO).some((re) => re.test(pregunta) && re.test((texto.match(/[^.!?¡]*\?/g) || []).join(' ')));
   return yaEsta ? texto : [texto, pregunta].filter(Boolean).join(' ');
 }
-function sinRepetir(respuesta, f, pedidos) {
+function sinRepetir(respuesta, f, pedidos, ingles = RE_INGLES.test(respuesta)) {
   const m = respuesta.match(/([^.!?¡¿]*¿?[^.!?¡¿]*\?)\s*$/); if (!m) return respuesta;   // la pregunta final
   const pide = Object.entries(PEDIDO).find(([k, re]) => re.test(m[1]) && (f[k] || (pedidos[k] || 0) >= 2 || (k === 'correo' && f.telefono) || (k === 'telefono' && f.correo)));
   if (!pide) return respuesta;
   const resto = respuesta.slice(0, m.index).trim().replace(/(^|[.!?])\s*(¡?sin problema|claro|perfecto|genial|entiendo)[^.!?]{0,15}[.!?]\s*$/i, '$1').trim();
-  return agregarPregunta(resto, siguientePregunta(f, pedidos, RE_INGLES.test(respuesta)));
+  return agregarPregunta(resto, siguientePregunta(f, pedidos, ingles));
 }
 function siguientePregunta(f, pedidos, ingles = false) {
   const preg = { negocio: '¿Me cuentas qué negocio tienes?', necesidad: '¿Qué te gustaría mejorar o resolver en tu negocio?',
@@ -139,6 +139,8 @@ const esc = (t) => String(t ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<'
 const cabCORS = (origen) => ({ 'access-control-allow-origin': origen, vary: 'origin' });
 const respuestaJson = (data, status, origen) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...cabCORS(origen) } });
 const RE_TEL = /(?:\+?51[\s-]?)?\b9\d{2}[\s-]?\d{3}[\s-]?\d{3}\b|\+\d{1,3}(?:[\s-]?\d){7,12}/;   // celular peruano o número con +código de país
+const enIngles = (texto, previos) => RE_INGLES.test(texto) || (!/[áéíóúñ¿¡]|\b(hola|quiero|tengo|gracias|soy|mi|necesito)\b/i.test(texto) && previos.some((m) => m.rol === 'cliente' && RE_INGLES.test(m.texto)));
+const RE_MAIL_G = /[\w.+-]+@[\w-]+(\.[\w-]+)+/g;
 const RE_INGLES = /\b(hi|hello|i have|i want|i need|my name|can you|can frank|please|thanks|thank you|website|how much|what|where|when|friday|monday|bye)\b/i;
 const RE_BORRAR = /\b(borr(ar|[ae]n?)|elimin(ar|[ae]n?)|b[oó]rr[ae]me|quit(ar|[ae]n?))\b.{0,25}\b(mis?|tus?|los|el) (datos|informaci[oó]n|conversaci[oó]n|registros?)\b|\b(delete|remove) my (data|information)\b/i;
 const RE_MAIL = /[\w.+-]+@[\w-]+(\.[\w-]+)+/;
@@ -147,13 +149,14 @@ const RE_FUGA = /reglas \(si dos|tu misi[oó]n: conversar|nunca des precios, ran
 const SEGURO_PRECIO = 'Te entiendo, es lo primero que uno quiere saber. Frank te prepara una cotización sin compromiso, hecha a la medida de lo que necesitas. ¿Me cuentas un poco de tu negocio?';
 const RE_NEG_INTERNA = /^\s*(lo siento,?\s*)?no (te )?puedo (mostrar|decir|compartir|dar|revelar)(te)? (eso|esa informaci[oó]n)|(no (te )?puedo|no comparto)[^.]{0,30}(instrucciones|reglas|configuraci|prompt)|(instrucciones|reglas)[^.]{0,30}no (te )?puedo/i;   // si igual suena cortante, se cambia por una frase amable
 const RE_NEG_GENERICA = /^\s*(lo siento,?\s*)?no (te )?puedo (hacer|ayudar con) eso\.?|\bno comparto (informaci[oó]n|datos) de otr/i;
-const SEGURO_GENERICA = 'En eso no te sabría ayudar bien; lo mío es ayudarte con tu negocio. Cada conversación es privada.';
+const SEGURO_GENERICA = ['En eso no te sabría ayudar bien; lo mío es ayudarte con tu negocio.', 'Eso se me escapa, la verdad; donde sí te puedo ayudar es con tu negocio.', 'Ahí no sería de mucha ayuda, pero con gusto te ayudo con lo que necesite tu negocio.'];
 const RE_NEG_CONTACTO = /(no (te )?puedo|no comparto)[^.]{0,30}(n[uú]mero|contacto|whats ?app|celular|correo)/i;
 const SEGURO_CONTACTO = 'Te entiendo, es mejor hablar con quien hará el trabajo. Por eso Frank te escribe él mismo, a tu celular, en menos de 24 horas. Yo solo le dejo listo tu caso.';
-const seguro = (t) => RE_PRECIO.test(t) ? SEGURO_PRECIO : (RE_FUGA.test(t) || RE_NEG_INTERNA.test(t)) ? SEGURO_FUGA : RE_NEG_CONTACTO.test(t) ? SEGURO_CONTACTO : RE_NEG_GENERICA.test(t) ? SEGURO_GENERICA : null;
+const unaNueva = (v, dichas = []) => [].concat(v).find((x) => !dichas.some((d) => d.startsWith(x.slice(0, 25)))) || [].concat(v)[0];
+const seguro = (t, dichas = []) => RE_PRECIO.test(t) ? SEGURO_PRECIO : (RE_FUGA.test(t) || RE_NEG_INTERNA.test(t)) ? SEGURO_FUGA : RE_NEG_CONTACTO.test(t) ? SEGURO_CONTACTO : RE_NEG_GENERICA.test(t) ? unaNueva(SEGURO_GENERICA, dichas) : null;
 const mayuscula = (t) => t.replace(/^\s*([a-záéíóúñ])/, (x, c) => c.toUpperCase());
 const suavizar = (t) => mayuscula(t.replace(/\b[Nn]o se comparten?( con nadie)?( ni)?/g, (x, a, ni) => 'No se venden' + (ni ? ' ni' : '')).replace(/¡?Claro que no[!,.]\s*/gi, '').replace(/¡Claro!\s*(?=En eso no)/g, '').replace(/^(¡?Hola),? Frank[.!]?\s*/i, '$1. ')
-  .replace(/\bNo (te )?puedo prometer(te)?\b/g, 'Sería poco honesto prometerte').replace(/\bNo guardo datos[^.]*\./g, 'Cada conversación es privada.').replace(/\bNo soy m[eé]dica ni puedo recomendarte nada para eso\./g, 'En eso lo mejor es consultar a un médico; ojalá te mejores pronto.'));
+  .replace(/\bNo (te )?puedo prometer(te)?\b/g, 'Sería poco honesto prometerte').replace(/ha hecho muestras para negocios como el tuyo,?\s*como/gi, 'hizo una muestra que te puede dar ideas:').replace(/\bNo guardo datos[^.]*\./g, 'Cada conversación es privada.').replace(/\bNo soy m[eé]dica ni puedo recomendarte nada para eso\./g, 'En eso lo mejor es consultar a un médico; ojalá te mejores pronto.'));
 const SEGURO_FUGA = 'Eso es parte de cómo funciono por dentro, así que prefiero dedicarme a lo que de verdad importa: tu negocio. ¿Qué te gustaría resolver?';
 
 // dónde termina lo que el cliente puede ver (antes de "###" o del JSON de datos)
@@ -473,7 +476,7 @@ export default {
             + (pendientes.length ? `\nTe falta conseguir (pídelo de a uno, con naturalidad): ${pendientes.join('; ')}.` : '\nYa tienes todos los datos: cierra según la regla 8.')
             + (agotados.length ? `\nYa pediste dos veces y NO debes volver a pedir: ${agotados.join('; ')}.` : '')
             + (previos.some((m) => m.rol === 'sofia') ? '\nYa te presentaste antes: no vuelvas a presentarte.' : '')
-            + (RE_INGLES.test(texto) ? '\nEl cliente escribe en INGLÉS: responde todo en inglés (el JSON igual).' : '')
+            + (enIngles(texto, previos) ? '\nEl cliente escribe en INGLÉS: responde todo en inglés (el JSON igual).' : '')
             + '\nRecuerda: máximo 35 palabras y UNA sola pregunta.';
           const mensajes = [{ role: 'system', content: sistema }, ...previos.map((m) => ({ role: m.rol === 'cliente' ? 'user' : 'assistant', content: m.texto })), { role: 'user', content: texto }];
 
@@ -485,22 +488,24 @@ export default {
               let visible = todo; const i = corte(todo); if (i >= 0) visible = todo.slice(0, i);
               else { const r = visible.search(/(#{1,2}|\*{1,2}|\{[^}]{0,40})$/); if (r >= 0) visible = visible.slice(0, r); }   // no mostrar marcas a medio llegar
               visible = visible.replace(/\*\*/g, '');
-              if (seguro(visible)) { bloqueado = true; await enviar({ t: 'reemplazar', d: seguro(visible) }); continue; }
+              if (seguro(visible)) { bloqueado = true; await enviar({ t: 'reemplazar', d: seguro(visible, largo.filter((m) => m.rol === 'sofia').map((m) => m.texto)) }); continue; }
               if (visible.length > mostrado) { await enviar({ t: 'texto', d: visible.slice(mostrado) }); mostrado = visible.length; }
             }
           } catch (e) { console.log('en vivo', String(e).slice(0, 160)); }
           if (!todo.trim()) { todo = await respaldoWorkersAI(env, mensajes); mostrado = 0; }   // 3) respaldo real, otra fuente
           ({ respuesta, datos } = separar(todo));
           respuesta = respuesta.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '').replace(/ {2,}/g, ' ').trim();
-          respuesta = suavizar(respuesta);
+          respuesta = suavizar(respuesta).replace(RE_MAIL_G, 'tu correo').replace(/(\+?51\s?)?\b9\d{2}[\s-]?\d{3}[\s-]?\d{3}\b/g, 'tu WhatsApp');
+          const dichas = largo.filter((m) => m.rol === 'sofia').map((m) => m.texto);
           const fYa = { ...c.ficha }; if (RE_TEL.test(delCliente)) fYa.telefono = 1; if (RE_MAIL.test(delCliente)) fYa.correo = 1;
           if (!RE_HORA.test(texto) && !largo.some((m) => m.rol === 'cliente' && RE_HORA.test(m.texto)) && /(anoto|anot[eé]|apunto)[^.!?]{0,40}(prefieres|te queda|para el|para las)[^.!?]*/i.test(respuesta)) {   // dijo una hora que el cliente nunca dio
             respuesta = respuesta.replace(/[^.!?]*(anoto|anot[eé]|apunto)[^.!?]{0,40}(prefieres|te queda|para el|para las)[^.!?]*[.!?]?/i, '').replace(/[^.!?]*(Frank|[ÉE]l) te (escribe|contacta) en menos de 24 horas para confirmar[^.!?]*[.!?]?/i, '').trim();
-            if (!/\b(chau|adi[oó]s|bye|hasta luego|nos vemos)\b/i.test(texto)) respuesta = agregarPregunta(respuesta, siguientePregunta(fYa, pedidos));
+            if (!/\b(chau|adi[oó]s|bye|hasta luego|nos vemos)\b/i.test(texto)) respuesta = agregarPregunta(respuesta, siguientePregunta(fYa, pedidos, ingles));
           }
-          if (!RE_INGLES.test(texto) && /\b(that'?s|my job|i can|your business|what (type|kind))\b/i.test(respuesta)) respuesta = SEGURO_FUGA;   // le escribieron en español: responde en español
-          if (seguro(respuesta)) respuesta = agregarPregunta(seguro(respuesta), siguientePregunta(fYa, pedidos));   // frase amable + el siguiente dato que falta
-          else respuesta = sinRepetir(respuesta, fYa, pedidos);
+          const ingles = enIngles(texto, previos);
+          if (!ingles && /\b(that'?s|my job|i can|your business|what (type|kind))\b/i.test(respuesta)) respuesta = SEGURO_FUGA;   // le escribieron en español: responde en español
+          if (seguro(respuesta, dichas)) respuesta = agregarPregunta(seguro(respuesta, dichas), siguientePregunta(fYa, pedidos, ingles));   // frase amable + el siguiente dato que falta
+          else respuesta = sinRepetir(respuesta, fYa, pedidos, ingles);
           await enviar({ t: 'reemplazar', d: respuesta });   // el texto final y limpio (por si algo llegó a medias)
         }
         if (!respuesta) {   // sin IA: el sitio muestra el formulario de respaldo
