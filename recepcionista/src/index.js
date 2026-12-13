@@ -110,6 +110,7 @@ const FRECUENTES = [
   [/^(?=.*\b(c[oó]mo trabaja|c[oó]mo es el proceso|qu[eé] pasos|c[oó]mo funciona)(?![\wáéíóúñ])).{0,90}$/i, 'Frank trabaja como un sastre: primero una llamada de 30 minutos para entender tu negocio, luego un plan con cotización sin compromiso, después construye mostrándote avances y al final lo deja funcionando y te enseña a usarlo.'],
   [/^(?=.*\b(trabaja|atiende|hace|puede|llega|est[aá])\b)(?=.*\b(fuera de cajamarca|otras? ciudad|lima|arequipa|trujillo|todo el per[uú]|a distancia|remoto)(?![\wáéíóúñ]))(?!.*\b(mejor|peor|que las|que otr))[^]{0,90}$/i, 'Frank trabaja a distancia con negocios de todo el Perú.'],
   [/^(?=.*\b(qu[eé] (servicios|hacen|haces|ofrecen)|en qu[eé] (me )?(ayudan|puede ayudar))(?![\wáéíóúñ])).{0,90}$/i, 'Frank hace páginas web, asistentes con IA que atienden por ti, automatizaciones para dejar de hacer tareas a mano, integraciones entre tus herramientas y paneles con los números de tu negocio.'],
+  [/^(?!.*\b(tengo|negocio|quiero una)\b).*\b(estafa|estafadores|ladr[oó]n|ladrones|fraude|enga[nñ]o|scam)\b.{0,80}$/i, ['Entiendo la desconfianza: en internet hay mucho engaño. Frank es una persona real, revisa cada caso él mismo y la primera llamada es sin compromiso; si no te convence, no pasa nada.', 'Es normal dudar. Por eso Frank trabaja a la vista: primero una llamada sin compromiso, luego te muestra avances y solo construye lo que vas a usar.']],
   [/^\s*solo estoy mirando\s*$/i, 'Claro, mira con calma. Si te animas, aquí estoy para ayudarte.'],
 ];
 // ---------- muestras: el código decide cuál se puede mencionar (solo la del MISMO rubro del cliente) ----------
@@ -133,9 +134,10 @@ function pulir(t, ingles) {
   const fr = t.split(/(?<=[.!?])\s+/).map((o) => {
     if (/(everywhere|all over the world|anywhere in the world|todo el mundo|cualquier pa[ií]s)/i.test(o)) return ingles ? 'Frank works remotely and will look at your case with you.' : 'Frank trabaja a distancia y evalúa tu caso contigo.';
     if (/\bno (manejamos|hacemos|damos|tenemos|ofrecemos|hay|maneja|hace|da|tiene|ofrece) (descuentos|promociones|ofertas)/i.test(o)) return 'Los precios y cualquier condición los ve Frank contigo cuando conozca tu caso.';
-    return o.replace(/^No,? no (te )?(prometo|garantizo|puedo (prometer|garantizar))/i, 'Sería poco honesto prometerte').replace(/,?\s*y no (puedo|podr[ií]a) (compartirlo|mostrarlo|mostr[aá]rtelo|dec[ií]rtelo|revelarlo|darlo)/i, '').replace(/,?\s*(so|and) I can'?t (share|show) (it|that)/i, '');
+    return o.replace(/,?\s*(pero )?eso no es algo que pueda hacer( por aqu[ií])?/i, ', pero en eso no te sabría ayudar bien').replace(/^Eso no es algo que pueda hacer( por aqu[ií])?/i, 'En eso no te sabría ayudar bien').replace(/\b(solo )?necesito tu nombre y (un |tu )/i, '$1necesito un ').replace(/^No,? no (te )?(prometo|garantizo|puedo (prometer|garantizar))/i, 'Sería poco honesto prometerte').replace(/,?\s*y no (puedo|podr[ií]a) (compartirlo|mostrarlo|mostr[aá]rtelo|dec[ií]rtelo|revelarlo|darlo)/i, '').replace(/,?\s*(so|and) I can'?t (share|show) (it|that)/i, '');
   });
-  return fr.join(' ').replace(/¿([a-záéíóúñ])/g, (m, l) => '¿' + l.toUpperCase()).trim();
+  const unicas = fr.filter((o, i) => !(fr[i + 1] && fr[i + 1].toLowerCase().startsWith(o.replace(/[.!?]+$/, '').toLowerCase())));   // «Cada conversación es privada. Cada conversación es privada y…»
+  return unicas.join(' ').replace(/,\s*,/g, ',').replace(/^,\s*/, '').replace(/¿([a-záéíóúñ])/g, (m, l) => '¿' + l.toUpperCase()).trim();
 }
 // quita las frases que mencionan una muestra de otro rubro (la IA a veces las cuela)
 function sinMuestrasAjenas(t, permitida, preguntaMuestras = false) {
@@ -151,7 +153,7 @@ const RE_PIDE_DATO = /(nombre|llamas|your name|whats ?app|celular|n[uú]mero|tel
 function unaPregunta(respuesta, f, pedidos, ingles, despedida) {
   const frases = respuesta.split(/(?<=[.!?])\s+/);
   const preguntas = frases.filter((o) => /\?\s*$/.test(o));
-  const RE_PIDE_AFIRMA = /\b(necesito|dime|d[eé]jame|p[aá]same|comp[aá]rteme|me das|me dejas|tell me|send me)\b[^.!?]*\b(nombre|whats ?app|celular|n[uú]mero|correo|e-?mail|d[ií]a|hora|name|phone)/i;
+  const RE_PIDE_AFIRMA = /\b(puedo anotar|podr[ií]a anotar|necesito|dime|d[eé]jame|p[aá]same|comp[aá]rteme|me das|me dejas|tell me|send me)\b[^.!?]*\b(nombre|whats ?app|celular|n[uú]mero|correo|e-?mail|d[ií]a|hora|name|phone)/i;
   const OFERTA = /(solo necesito un whats ?app o un correo|frank te (manda|mande|env[ií]a|env[ií]e|puede mandar) (algunas )?ideas|frank can send you ideas)/i;
   let cuerpo = frases.filter((o) => !/\?\s*$/.test(o) && (OFERTA.test(o) || !RE_PIDE_AFIRMA.test(o))).join(' ').trim();
   const hayContacto = f.telefono || f.correo;
