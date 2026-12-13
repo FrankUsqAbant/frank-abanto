@@ -132,8 +132,8 @@ const RE_HABLA_MUESTRA = /\b(muestras?|samples?|hostal aguilar|jir[eé]h|chavez|
 function pulir(t, ingles) {
   const fr = t.split(/(?<=[.!?])\s+/).map((o) => {
     if (/(everywhere|all over the world|anywhere in the world|todo el mundo|cualquier pa[ií]s)/i.test(o)) return ingles ? 'Frank works remotely and will look at your case with you.' : 'Frank trabaja a distancia y evalúa tu caso contigo.';
-    if (/\bno (manejamos|hacemos|damos|tenemos|ofrecemos|hay) (descuentos|promociones|ofertas)/i.test(o)) return 'Los precios y cualquier condición los ve Frank contigo cuando conozca tu caso.';
-    return o.replace(/,?\s*y no (puedo|podr[ií]a) (compartirlo|mostrarlo|mostr[aá]rtelo|dec[ií]rtelo|revelarlo|darlo)/i, '').replace(/,?\s*(so|and) I can'?t (share|show) (it|that)/i, '');
+    if (/\bno (manejamos|hacemos|damos|tenemos|ofrecemos|hay|maneja|hace|da|tiene|ofrece) (descuentos|promociones|ofertas)/i.test(o)) return 'Los precios y cualquier condición los ve Frank contigo cuando conozca tu caso.';
+    return o.replace(/^No,? no (te )?prometo/i, 'Sería poco honesto prometerte').replace(/,?\s*y no (puedo|podr[ií]a) (compartirlo|mostrarlo|mostr[aá]rtelo|dec[ií]rtelo|revelarlo|darlo)/i, '').replace(/,?\s*(so|and) I can'?t (share|show) (it|that)/i, '');
   });
   return fr.join(' ').replace(/¿([a-záéíóúñ])/g, (m, l) => '¿' + l.toUpperCase()).trim();
 }
@@ -152,7 +152,7 @@ function unaPregunta(respuesta, f, pedidos, ingles, despedida) {
   const frases = respuesta.split(/(?<=[.!?])\s+/);
   const preguntas = frases.filter((o) => /\?\s*$/.test(o));
   const RE_PIDE_AFIRMA = /\b(necesito|dime|d[eé]jame|p[aá]same|comp[aá]rteme|me das|me dejas|tell me|send me)\b[^.!?]*\b(nombre|whats ?app|celular|n[uú]mero|correo|e-?mail|d[ií]a|hora|name|phone)/i;
-  const OFERTA = /(solo necesito un whats ?app o un correo|frank te (manda|env[ií]a|puede mandar) (algunas )?ideas|frank can send you ideas)/i;
+  const OFERTA = /(solo necesito un whats ?app o un correo|frank te (manda|mande|env[ií]a|env[ií]e|puede mandar) (algunas )?ideas|frank can send you ideas)/i;
   let cuerpo = frases.filter((o) => !/\?\s*$/.test(o) && (OFERTA.test(o) || !RE_PIDE_AFIRMA.test(o))).join(' ').trim();
   const hayContacto = f.telefono || f.correo;
   if (OFERTA.test(cuerpo) && !hayContacto) return cuerpo;
