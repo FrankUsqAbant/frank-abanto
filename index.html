@@ -875,7 +875,7 @@ if (!quieto && !ahorro) document.fonts.load('italic 400 100px "Instrument Serif"
   const c0 = performance.now(), ci = setInterval(() => { const q = Math.min(1, (performance.now() - c0) / (falta || 1)); cuenta.textContent = Math.round(q * q * (3 - 2 * q) * 100); if (q >= 1) clearInterval(ci); }, 30);
   setTimeout(() => {
     cuenta.textContent = 100; telon.classList.add('fuera'); setTimeout(heroB.preparar, 260);
-    if (!location.search.includes('sinseda')) seda(palabras);   // la seda nace al subir el telón: antes estaba tapada y solo gastaba. ?sinseda = pruebas sin tarjeta gráfica
+    if (!location.search.includes('sinseda')) (window.requestIdleCallback || setTimeout)(() => seda(palabras), {timeout: 1200});   // la seda espera a que la página esté libre: primero se puede tocar todo   // la seda nace al subir el telón: antes estaba tapada y solo gastaba. ?sinseda = pruebas sin tarjeta gráfica
   }, falta + 120);
   let pausa; campo.addEventListener('input', () => { txt.textContent = campo.value.trim() || 'tu negocio'; document.getElementById('medidasDe').textContent = txt.textContent; clearTimeout(pausa); pausa = setTimeout(etiqueta.preparar, 260); });
   raiz.classList.add('bordado');
@@ -886,6 +886,9 @@ if (quieto || ahorro) document.getElementById('negocio').addEventListener('input
 function seda(palabras){
   const hero = document.querySelector('.hero'), cv = document.getElementById('seda');
   const gl = cv.getContext('webgl', {antialias: false, alpha: false}); if (!gl) return;
+  /* sin tarjeta gráfica real (el navegador dibuja la seda con el procesador: SwiftShader, llvmpipe…) cada cuadro bloquea la página: se queda el fondo quieto */
+  const info = gl.getExtension('WEBGL_debug_renderer_info'), motor = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+  if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(motor)) { raiz.dataset.seda = 'sin-gpu'; return; }
   const FRAG = `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
