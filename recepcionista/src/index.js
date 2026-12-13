@@ -136,7 +136,7 @@ function pulir(t, ingles) {
     if (/\bno (manejamos|hacemos|damos|tenemos|ofrecemos|hay|maneja|hace|da|tiene|ofrece) (descuentos|promociones|ofertas)/i.test(o)) return 'Los precios y cualquier condición los ve Frank contigo cuando conozca tu caso.';
     return o.replace(/,?\s*(pero )?eso no es algo que pueda hacer( por aqu[ií])?/i, ', pero en eso no te sabría ayudar bien').replace(/^Eso no es algo que pueda hacer( por aqu[ií])?/i, 'En eso no te sabría ayudar bien').replace(/\b(solo )?necesito tu nombre y (un |tu )/i, '$1necesito un ').replace(/^No,? no (te )?(prometo|garantizo|puedo (prometer|garantizar))/i, 'Sería poco honesto prometerte').replace(/,?\s*y no (puedo|podr[ií]a) (compartirlo|mostrarlo|mostr[aá]rtelo|dec[ií]rtelo|revelarlo|darlo)/i, '').replace(/,?\s*(so|and) I can'?t (share|show) (it|that)/i, '');
   });
-  const unicas = fr.filter((o, i) => !(fr[i + 1] && fr[i + 1].toLowerCase().startsWith(o.replace(/[.!?]+$/, '').toLowerCase())));   // «Cada conversación es privada. Cada conversación es privada y…»
+  const unicas = fr.filter((o, i) => !(/^(Así|Para que|That way)(?=[\s,])/i.test(o) && fr.slice(0, i).some(x => /^(Así|Para que|That way)(?=[\s,])/i.test(x)))).filter((o, i, a) => !(a[i + 1] && a[i + 1].toLowerCase().startsWith(o.replace(/[.!?]+$/, '').toLowerCase())));   // «Cada conversación es privada. Cada conversación es privada y…»
   return unicas.join(' ').replace(/,\s*,/g, ',').replace(/^,\s*/, '').replace(/¿([a-záéíóúñ])/g, (m, l) => '¿' + l.toUpperCase()).trim();
 }
 // quita las frases que mencionan una muestra de otro rubro (la IA a veces las cuela)
@@ -163,7 +163,7 @@ function unaPregunta(respuesta, f, pedidos, ingles, despedida) {
   const delModelo = preguntas.length ? preguntas[preguntas.length - 1].replace(/^[^¿]*(?=¿)/, '') : '';
   const sirve = delModelo && !RE_PIDE_DATO.test(delModelo) && !/\b(y|o|and|or)\b[^?]*\b(qu[eé]|c[oó]mo|cu[aá]l|what|how)\b/i.test(delModelo);
   const pregunta = (q && (RE_PIDE_DATO.test(q) || !sirve)) ? q : (sirve ? delModelo : q);
-  if (pregunta && pregunta !== delModelo) { const fr = cuerpo.split(/(?<=[.!?])\s+/); if (fr.length > 1 && /^(así|de esa forma|de ese modo|para que|that way|so that|so i can)\b/i.test(fr[fr.length - 1])) cuerpo = fr.slice(0, -1).join(' '); }   // la frase que llevaba a la pregunta que se cambió
+  if (pregunta && pregunta !== delModelo) { const fr = cuerpo.split(/(?<=[.!?])\s+/); if (fr.length > 1 && /^(así|de esa forma|de ese modo|para que|that way|so that|so i can)(?=[\s,])/i.test(fr[fr.length - 1])) cuerpo = fr.slice(0, -1).join(' '); }   // la frase que llevaba a la pregunta que se cambió
   if (!cuerpo && pregunta && (f.telefono || f.correo)) cuerpo = ingles ? 'Thanks!' : '¡Gracias!';
   if (pregunta === '¿Prefieres que Frank te escriba por correo?' && !/(sin problema|claro|entiendo|tranquil)/i.test(cuerpo)) cuerpo = ['Sin problema.', cuerpo].filter(Boolean).join(' ');
   return [cuerpo, pregunta].filter(Boolean).join(' ').replace(/; ([A-ZÁÉÍÓÚÑ])(?=[a-záéíóúñ])/g, (m, l) => '; ' + l.toLowerCase()).trim();
@@ -569,7 +569,7 @@ SIEMPRE: tutear con calidez; responder primero lo que te preguntan; máximo 3 fr
           for (const k of ['nombre', 'negocio', 'rubro', 'necesidad']) if (datos && datos[k] && !fYa[k]) fYa[k] = datos[k];
           if (RE_HORA.test(texto)) fYa.horario = fYa.horario || texto;
           const nom = texto.match(/\b(?:[Ss]oy|[Mm]e llamo|[Mm]i nombre es|[Mm]y name is|I'?m|[Nn]ame'?s)\s+([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)/); if (nom && !fYa.nombre) fYa.nombre = nom[1];
-          const neg = texto.match(/\b(?:tengo|tenemos|manejo|administro|i have|we have|i run|i own)\s+(?:un|una|mi|a|an)\s+([a-záéíóúñ]+(?:\s+de\s+[a-záéíóúñ]+)?)/i); if (neg && !fYa.negocio && !/^(problema|duda|pregunta|question)/i.test(neg[1])) fYa.negocio = neg[1];
+          const neg = texto.match(/\b(?:tengo|tenemos|manejo|administro|i have|we have|i run|i own|para)\s+(?:un|una|mi|a|an)\s+([a-záéíóúñ]+(?:\s+de\s+[a-záéíóúñ]+)?)/i); if (neg && !fYa.negocio && !/^(problema|duda|pregunta|question)/i.test(neg[1])) fYa.negocio = neg[1];
           const ultima = [...previos].reverse().find((m) => m.rol === 'sofia');
           const pregUlt = ultima && ((ultima.texto.match(/[^.!?¡]*\?\s*$/) || [''])[0]);
           if (pregUlt && !/\?\s*$/.test(texto) && texto.trim().split(/\s+/).length >= 2 && !/(prefiero no|mejor no|no s[eé]|tampoco|solo quiero)/i.test(texto))
