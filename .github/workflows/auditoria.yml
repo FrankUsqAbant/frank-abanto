@@ -5,7 +5,7 @@ on:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 50
     env:
       SOFIA_CLAVE_PRUEBAS: ${{ secrets.SOFIA_CLAVE_PRUEBAS }}
     steps:
@@ -100,7 +100,8 @@ jobs:
         run: |
           node .github/latencia.mjs || true
           if [ -f .github/sofia-url.txt ]; then SOFIA=$(cat .github/sofia-url.txt) node .github/latencia.mjs || true; fi
-      - uses: actions/upload-artifact@v4
+      - if: always()
+        uses: actions/upload-artifact@v4
         with:
           name: auditoria
           path: out
