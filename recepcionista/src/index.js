@@ -133,7 +133,7 @@ function pulir(t, ingles) {
   const fr = t.split(/(?<=[.!?])\s+/).map((o) => {
     if (/(everywhere|all over the world|anywhere in the world|todo el mundo|cualquier pa[ií]s)/i.test(o)) return ingles ? 'Frank works remotely and will look at your case with you.' : 'Frank trabaja a distancia y evalúa tu caso contigo.';
     if (/\bno (manejamos|hacemos|damos|tenemos|ofrecemos|hay|maneja|hace|da|tiene|ofrece) (descuentos|promociones|ofertas)/i.test(o)) return 'Los precios y cualquier condición los ve Frank contigo cuando conozca tu caso.';
-    return o.replace(/^No,? no (te )?prometo/i, 'Sería poco honesto prometerte').replace(/,?\s*y no (puedo|podr[ií]a) (compartirlo|mostrarlo|mostr[aá]rtelo|dec[ií]rtelo|revelarlo|darlo)/i, '').replace(/,?\s*(so|and) I can'?t (share|show) (it|that)/i, '');
+    return o.replace(/^No,? no (te )?(prometo|garantizo|puedo (prometer|garantizar))/i, 'Sería poco honesto prometerte').replace(/,?\s*y no (puedo|podr[ií]a) (compartirlo|mostrarlo|mostr[aá]rtelo|dec[ií]rtelo|revelarlo|darlo)/i, '').replace(/,?\s*(so|and) I can'?t (share|show) (it|that)/i, '');
   });
   return fr.join(' ').replace(/¿([a-záéíóúñ])/g, (m, l) => '¿' + l.toUpperCase()).trim();
 }
