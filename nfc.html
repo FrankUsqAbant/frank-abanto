@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tarjetas NFC para reseñas y contacto · Frank Abanto</title>
+<meta name="description" content="Stickers, stands y tarjetas con NFC hechos con la marca de tu negocio: tus clientes acercan el celular y dejan su reseña en Google o guardan tu contacto. Cajamarca, Perú.">
+<link rel="canonical" href="https://frank-abanto.pages.dev/nfc">
+<meta name="theme-color" content="#0e0d0b">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Más reseñas, con un solo toque · Frank Abanto">
+<meta property="og:description" content="Stickers, stands y tarjetas con NFC con la marca de tu negocio.">
+<meta property="og:url" content="https://frank-abanto.pages.dev/nfc">
+<meta property="og:image" content="https://frank-abanto.pages.dev/og-image.jpg">
+<link rel="preload" href="/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"Tarjetas y stickers NFC para reseñas y contacto","serviceType":"Tarjetas NFC","areaServed":"PE","provider":{"@type":"Person","name":"Frank Abanto","url":"https://frank-abanto.pages.dev/"},"url":"https://frank-abanto.pages.dev/nfc"}</script>
+<style>
+@font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/instrument-serif-400.woff2) format("woff2")}
+@font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url(/fonts/instrument-serif-400-italic.woff2) format("woff2")}
+@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/inter-variable.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:100 800;font-display:swap;src:url(/fonts/jetbrains-mono-variable.woff2) format("woff2")}
+:root{--tinta:#0e0d0b;--papel:#f4f2ee;--hilo:#ff5a36;--gris:#8d887e;--linea:#2a2722;--suave:cubic-bezier(.22,.61,.36,1)}
+*{box-sizing:border-box;margin:0}
+html,body{overflow-x:clip}
+body{background:var(--tinta);color:var(--papel);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.mono{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gris)}
+.puntada{fill:none;stroke:var(--hilo);stroke-width:2;stroke-linecap:round;stroke-dasharray:7 6}
+.ico{display:inline-block;vertical-align:middle}
+
+/* Barra (la de tu página) */
+.barra{max-width:1200px;margin:0 auto;padding:26px 40px;display:flex;justify-content:space-between;align-items:center}
+.barra img{width:34px;height:34px}
+.barra nav{display:flex;gap:28px;align-items:center;font-size:14px;color:#cfc9bf}
+.barra nav a{color:inherit;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.pill{border:1px solid #3a362f;border-radius:999px;padding:0 16px;color:var(--papel)!important}
+
+/* ═════ PORTADA ═════ */
+.portada{max-width:1200px;margin:0 auto;padding:40px 40px 100px;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;min-height:calc(100svh - 86px)}
+.portada .mono b{color:var(--hilo);font-weight:500}
+h1{font-family:"Instrument Serif",serif;font-weight:400;font-size:clamp(48px,5.8vw,82px);line-height:.98;letter-spacing:-.015em;margin-top:22px}
+h1 em{font-style:italic;color:#d9d4cb;position:relative;white-space:nowrap}
+h1 em svg{position:absolute;left:0;bottom:-.08em;width:100%;height:.22em;overflow:visible}
+.lead{font-size:17px;line-height:1.6;color:#b9b3a8;max-width:460px;margin-top:28px}
+.tambien{font-size:14.5px;color:var(--gris);margin-top:18px;max-width:460px;line-height:1.55}
+.tambien b{color:#d9d4cb;font-weight:500}
+.acciones{display:flex;gap:12px;margin-top:36px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 22px;border-radius:14px;font-size:15px;font-weight:500;text-decoration:none}
+.btn.uno{background:var(--papel);color:var(--tinta)}
+.btn.uno i{width:8px;height:8px;border-radius:50%;background:var(--hilo)}
+.btn.dos{color:#cfc9bf;border:1px solid #3a362f}
+
+/* Escena: un sticker de mesa, el celular se acerca, aparece la reseña */
+.escena{position:relative;width:100%;max-width:540px;height:580px;justify-self:center}
+.mesa{position:absolute;inset:40px 0 0 0;border-radius:28px;
+  background:radial-gradient(70% 60% at 30% 70%,#2b2318 0%,#16130f 70%);border:1px solid #221e18}
+.sticker{position:absolute;left:46px;top:318px;width:196px;height:196px;border-radius:50%;background:#fff8ec;color:#2a1608;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  box-shadow:0 14px 30px rgba(0,0,0,.5);outline:2px dashed #c8321f;outline-offset:-11px}
+.sticker small{font-size:8.5px;letter-spacing:.16em;color:#c8321f;font-weight:700}
+.sticker b{font-family:"Instrument Serif",serif;font-weight:400;font-size:25px;line-height:1.02;margin-top:6px}
+.sticker span{font-size:10.5px;font-weight:600;margin-top:9px;display:flex;align-items:center;gap:5px}
+.cel{position:absolute;left:262px;top:30px;width:236px;height:472px;border-radius:40px;background:#141210;border:1px solid #2c2923;
+  box-shadow:inset 0 0 0 6px #0a0908,0 40px 80px -24px rgba(0,0,0,.85);padding:6px;
+  transform:translate(70px,-26px) rotate(7deg);transition:transform 1.5s var(--suave)}
+.pant{position:relative;height:100%;border-radius:34px;overflow:hidden;background:#0b0a09}
+.resena{position:absolute;inset:0;opacity:0;transition:opacity .7s var(--suave);background:#fbf9f5;color:#1d1b18;padding:30px 18px 18px;display:flex;flex-direction:column}
+.resena .neg{display:flex;align-items:center;gap:10px}
+.resena .neg i{width:34px;height:34px;border-radius:50%;background:#c8321f;color:#fff8ec;display:grid;place-items:center;font:400 15px "Instrument Serif",serif;font-style:normal}
+.resena .neg b{font-size:13px;font-weight:600;display:block}
+.resena .neg span{font-size:10.5px;color:#7d776d}
+.resena h4{font-family:"Instrument Serif",serif;font-weight:400;font-size:28px;line-height:1.02;margin-top:26px}
+.estrellas{display:flex;gap:6px;margin-top:18px}
+.estrellas svg{width:31px;height:31px}
+.estrellas path{fill:transparent;stroke:#cfc7ba;stroke-width:1.4;stroke-linejoin:round;transition:fill .35s var(--suave),stroke .35s var(--suave)}
+.estrellas .on path{fill:var(--hilo);stroke:var(--hilo)}
+.caja{margin-top:18px;border:1px solid #e2dcd2;border-radius:12px;padding:12px;font-size:12px;color:#8a8378;height:92px;line-height:1.5}
+.caja .esc{color:#1d1b18}
+.resena .pub{margin-top:auto;height:40px;border-radius:11px;background:#1d1b18;color:#fbf9f5;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:500}
+.ondas{position:absolute;left:246px;top:370px;width:0;height:0;pointer-events:none}
+.ondas i{position:absolute;left:-46px;top:-46px;width:92px;height:92px;border-radius:50%;border:1.5px dashed var(--hilo);opacity:0;transform:scale(.3)}
+.pie{position:absolute;right:6px;bottom:24px;text-align:right}
+/* estados */
+.acerca .cel{transform:translate(0,0) rotate(-3deg)}
+.toque .ondas i{animation:onda 1.8s var(--suave) forwards}
+.toque .ondas i:nth-child(2){animation-delay:.25s}
+.toque .resena{opacity:1;transition-delay:.35s}
+@keyframes onda{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1.6)}}
+
+/* ═════ PRUEBA: tu tarjeta ═════ */
+.prueba{border-top:1px solid var(--linea)}
+.prueba .in{max-width:1200px;margin:0 auto;padding:46px 40px;display:flex;align-items:center;gap:34px}
+.tarj{flex:none;width:210px;height:132px;border-radius:12px;background:linear-gradient(135deg,#1d1a15,#0e0d0b 60%);border:1px solid #34302a;position:relative;padding:14px 16px;transform:rotate(-4deg)}
+.tarj img{width:19px;height:19px}
+.tarj .n{position:absolute;left:16px;bottom:26px;font-family:"Instrument Serif",serif;font-size:21px}
+.tarj .s{position:absolute;left:17px;bottom:12px;font-family:"Instrument Serif",serif;font-style:italic;font-size:10.5px;color:#cfc9bf}
+.prueba p{font-family:"Instrument Serif",serif;font-size:clamp(22px,2.2vw,30px);line-height:1.2;max-width:640px}
+.prueba p em{color:#d9d4cb}
+.prueba .mono{display:block;margin-top:10px}
+
+/* ═════ EJEMPLO ═════ */
+.ejemplo{border-top:1px solid var(--linea);background:#12110e}
+.ejemplo .in{max-width:1200px;margin:0 auto;padding:90px 40px 100px}
+.ejemplo h2{font-family:"Instrument Serif",serif;font-weight:400;font-size:clamp(34px,3.6vw,48px);line-height:1.05;margin-top:16px;max-width:620px}
+.ejemplo .nota{color:var(--gris);font-size:15px;line-height:1.6;max-width:560px;margin-top:14px}
+.piezas{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:56px}
+.pieza{display:flex;flex-direction:column;align-items:center}
+.pieza .marco{height:560px;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.pieza .mono{margin-top:22px}
+.lucho{--l-fondo:#fff8ec;--l-tinta:#2a1608;--l-rojo:#c8321f}
+/* textura cálida (grano), sin fotos inventadas */
+.grano{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.cel-l{width:270px;height:540px;border-radius:40px;background:#141210;border:1px solid #2c2923;box-shadow:inset 0 0 0 6px #0a0908,0 40px 80px -30px rgba(0,0,0,.8);padding:6px}
+.cel-l .p{height:100%;border-radius:34px;overflow:hidden;background:var(--l-fondo);color:var(--l-tinta);display:flex;flex-direction:column}
+.cel-l .cab{height:170px;background-color:#b02a19;position:relative}
+.cel-l .cab:before{content:"";position:absolute;inset:0;background:radial-gradient(80% 90% at 80% 10%,rgba(240,170,60,.45),transparent 60%)}
+.cel-l .cab b{position:absolute;left:20px;bottom:-28px;width:58px;height:58px;border-radius:50%;background:var(--l-fondo);display:grid;place-items:center;
+  font:400 24px "Instrument Serif",serif;color:var(--l-rojo);box-shadow:0 0 0 1.5px var(--l-rojo) inset,0 0 0 4px var(--l-fondo)}
+.cel-l .cuerpo{padding:40px 20px 20px;display:flex;flex-direction:column;flex:1}
+.cel-l h5{font-family:"Instrument Serif",serif;font-weight:400;font-size:28px;line-height:1}
+.cel-l .lema{font-size:12px;color:#7a5a3e;margin-top:6px}
+.cel-l .datos{font-size:11px;color:#5c4330;margin-top:14px;line-height:1.7}
+.cel-l .bs{margin-top:auto;display:grid;gap:8px}
+.cel-l .bs span{height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.cel-l .bs .a{background:var(--l-rojo);color:#fff}
+.cel-l .bs .b{border:1.5px solid var(--l-tinta)}
+.stand{width:270px;height:380px;border-radius:14px 14px 4px 4px;background:var(--l-fondo);color:var(--l-tinta);padding:24px 22px;position:relative;box-shadow:0 30px 50px -20px rgba(0,0,0,.7);display:flex;flex-direction:column}
+.stand:after{content:"";position:absolute;left:-12px;right:-12px;bottom:-14px;height:14px;border-radius:3px;background:#2c2923}
+.stand .marca{position:absolute;top:22px;right:20px;font-size:9px;letter-spacing:.14em;color:var(--l-rojo);font-weight:700}
+.stand .t{font-family:"Instrument Serif",serif;font-size:36px;line-height:1;margin-top:26px}
+.stand .t em{color:var(--l-rojo)}
+.stand .st{font-size:12.5px;color:#7a5a3e;margin-top:12px;line-height:1.45}
+.stand .zona{margin-top:auto;display:flex;gap:14px;align-items:center}
+.stand .zona img{width:92px;height:92px}
+.stand .zona p{font-size:12px;font-weight:600;line-height:1.35}
+.stand .zona svg{display:block;margin-bottom:6px}
+.base{width:300px;height:300px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#2b2318,#16130f 70%);display:grid;place-items:center;margin-bottom:40px}
+.base .sticker{position:static;width:180px;height:180px}
+
+.aviso{margin-top:60px;padding-top:22px;border-top:1px solid var(--linea);display:flex;justify-content:space-between;gap:20px;color:var(--gris);font-size:13px;line-height:1.6}
+
+/* ═════ CELULAR (diseño aparte) ═════ */
+@media (max-width:860px){
+  .barra{padding:20px 22px}.barra nav a:not(.pill){display:none}
+  .portada{grid-template-columns:1fr;padding:0 22px 70px;gap:0;min-height:0}
+  .escena{order:-1;height:400px;max-width:340px;margin:6px auto 8px}
+  .mesa{inset:30px 0 0 0;border-radius:22px}
+  .sticker{left:10px;top:214px;width:150px;height:150px;outline-offset:-9px}
+  .sticker b{font-size:19px}.sticker span{font-size:9px}.sticker small{font-size:7.5px}
+  .cel{left:166px;top:30px;width:158px;height:320px;border-radius:30px;padding:5px;transform:translate(12px,-16px) rotate(4deg)}
+  .acerca .cel{transform:translate(0,0) rotate(-3deg)}
+  .pant{border-radius:25px}
+  .resena{padding:20px 12px 12px}
+  .resena .neg i{width:24px;height:24px;font-size:11px}.resena .neg b{font-size:10px}.resena .neg span{font-size:8px}
+  .resena h4{font-size:20px;margin-top:16px}
+  .estrellas{gap:4px;margin-top:12px}.estrellas svg{width:22px;height:22px}
+  .caja{height:64px;font-size:9.5px;padding:8px;margin-top:12px}
+  .resena .pub{height:30px;font-size:10px}
+  .ondas{left:148px;top:262px}
+  .pie{display:none}
+  h1{font-size:44px;margin-top:14px}
+  .lead{font-size:16px;margin-top:20px}
+  .acciones{flex-direction:column}.acciones .btn{justify-content:center}
+  .prueba .in{flex-direction:column;align-items:flex-start;padding:40px 22px;gap:26px}
+  .ejemplo .in{padding:64px 22px 80px}
+  .piezas{grid-template-columns:1fr;gap:50px}
+  .pieza .marco{height:auto}
+  .aviso{flex-direction:column}
+}
+@media (prefers-reduced-motion:reduce){.cel,.resena,.estrellas path{transition:none}.toque .ondas i{animation:none}}
+
+/* ═════ CÓMO FUNCIONA ═════ */
+.como{border-top:1px solid var(--linea)}
+.como .in,.preguntas .in{max-width:1200px;margin:0 auto;padding:90px 40px}
+.como h2,.preguntas h2,.cierre h2{font-family:"Instrument Serif",serif;font-weight:400;font-size:clamp(34px,3.6vw,48px);line-height:1.05;margin-top:16px}
+.como h2 em,.cierre h2 em{color:#d9d4cb}
+.pasos{list-style:none;padding:0;margin-top:48px;display:grid;grid-template-columns:repeat(4,1fr);position:relative}
+.pasos:before{content:"";position:absolute;left:0;right:0;top:6px;border-top:2px dashed var(--hilo);opacity:.55}
+.pasos li{padding:34px 26px 0 0;position:relative}
+.pasos li:before{content:"";position:absolute;left:0;top:0;width:12px;height:12px;border-radius:50%;background:var(--tinta);border:2px solid var(--hilo)}
+.pasos .mono{color:#cfc9bf}
+.pasos p{color:var(--gris);font-size:15px;line-height:1.6;margin-top:10px;max-width:250px}
+/* ═════ PREGUNTAS ═════ */
+.preguntas{border-top:1px solid var(--linea)}
+.lista{margin-top:36px;max-width:780px;border-top:1px solid var(--linea)}
+details{border-bottom:1px solid var(--linea)}
+summary{cursor:pointer;list-style:none;padding:20px 40px 20px 0;font-size:17px;position:relative;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";position:absolute;right:6px;top:16px;font-size:22px;color:var(--hilo);transition:transform .3s var(--suave)}
+details[open] summary:after{transform:rotate(45deg)}
+details p{color:var(--gris);font-size:15px;line-height:1.65;padding:0 40px 22px 0;max-width:680px}
+summary:focus-visible,a:focus-visible{outline:2px solid var(--hilo);outline-offset:3px;border-radius:4px}
+/* ═════ CIERRE Y PIE ═════ */
+.cierre{border-top:1px solid var(--linea);background:#12110e}
+.cierre .in{max-width:1200px;margin:0 auto;padding:90px 40px;display:flex;justify-content:space-between;align-items:center;gap:30px;flex-wrap:wrap}
+.cierre h2{margin:0}
+.pie-pag{max-width:1200px;margin:0 auto;padding:30px 40px 40px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;color:var(--gris);font-size:13px}
+.pie-pag .marca{display:flex;align-items:center;gap:10px;color:var(--papel);text-decoration:none;font-family:"Instrument Serif",serif;font-size:18px}
+.pie-pag nav{display:flex;gap:22px}
+.pie-pag nav a{color:#cfc9bf;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+@media (max-width:860px){
+  .como .in,.preguntas .in{padding:64px 22px}
+  .pasos{grid-template-columns:1fr;gap:0;margin-top:34px}
+  .pasos:before{left:5px;right:auto;top:6px;bottom:20px;border-top:0;border-left:2px dashed var(--hilo)}
+  .pasos li{padding:0 0 30px 34px}
+  .cierre .in{padding:64px 22px;flex-direction:column;align-items:flex-start}
+  .cierre .btn{width:100%;justify-content:center}
+  .pie-pag{padding:26px 22px 34px;flex-direction:column;align-items:flex-start}
+  .barra nav a:not(.pill){display:none}
+}
+@media (prefers-reduced-motion:reduce){summary:after{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="barra">
+  <a href="/" aria-label="Frank Abanto · Inicio"><img src="/logo.svg" alt="" width="34" height="34"></a>
+  <nav aria-label="Principal"><a href="/">Inicio</a><a href="#como">Cómo funciona</a><a href="#preguntas">Preguntas</a><a class="pill" href="/#sofia-nfc">Escríbeme ↗</a></nav>
+</header>
+
+<main>
+<!-- ═════ PORTADA ═════ -->
+<section class="portada">
+  <div>
+    <span class="mono"><b>Extra del taller</b> · NFC para negocios</span>
+    <h1>Más reseñas, con <em>un solo toque.<svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path class="puntada" d="M2 8 C 80 2, 180 13, 298 5"/></svg></em></h1>
+    <p class="lead">Stickers y stands con NFC, hechos con la marca de tu negocio. Tu cliente acerca el celular y escribe su reseña en Google: sin apps y sin buscar nada.</p>
+    <p class="tambien">También para tu <b>tarjeta de presentación</b>: guardan tu contacto con un toque.</p>
+    <div class="acciones">
+      <a class="btn uno" href="/#sofia-nfc"><i></i>Cuéntale a Sofía de tu negocio</a>
+      <a class="btn dos" href="#ejemplo">Ver un ejemplo ↓</a>
+    </div>
+  </div>
+
+  <div class="escena" id="escena" aria-hidden="true">
+    <div class="mesa grano"></div>
+    <div class="sticker">
+      <small>DON LUCHO</small>
+      <b>¿Todo rico?<br>Cuéntanos</b>
+      <span><svg class="ico" width="15" height="15" viewBox="0 0 34 34" fill="none" stroke="#2a1608" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="5" width="13" height="24" rx="3"/><path d="M25 12c1.6 1.4 1.6 8.6 0 10M28 9c3 2.6 3 13.4 0 16" stroke="#c8321f"/></svg>Acerca tu celular</span>
+    </div>
+    <div class="ondas"><i></i><i></i></div>
+    <div class="cel"><div class="pant">
+      <div class="resena">
+        <div class="neg"><i>DL</i><div><b>Pollería Don Lucho</b><span>Reseña en Google</span></div></div>
+        <h4>¿Cómo te fue hoy?</h4>
+        <div class="estrellas" id="estrellas">
+          <svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 17.1l-5.7 3.1 1.2-6.3L2.8 9.5l6.4-.8z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 17.1l-5.7 3.1 1.2-6.3L2.8 9.5l6.4-.8z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 17.1l-5.7 3.1 1.2-6.3L2.8 9.5l6.4-.8z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 17.1l-5.7 3.1 1.2-6.3L2.8 9.5l6.4-.8z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 17.1l-5.7 3.1 1.2-6.3L2.8 9.5l6.4-.8z"/></svg>
+        </div>
+        <div class="caja"><span class="esc">El pollo jugoso y la atención muy amable.</span></div>
+        <div class="pub">Publicar</div>
+      </div>
+    </div></div>
+    <p class="pie mono">Así lo vive tu cliente</p>
+  </div>
+</section>
+
+<!-- ═════ PRUEBA: la tarjeta de Frank ═════ -->
+<section class="prueba">
+  <div class="in">
+    <div class="tarj"><img src="/logo.svg" alt=""><div class="n">Frank Abanto</div><div class="s">hecho a tu medida.</div></div>
+    <div>
+      <p>Es lo mismo que uso yo: <em>acércale tu celular a mi tarjeta</em> cuando nos veamos y pruébalo tú mismo.</p>
+      <span class="mono">Tarjeta de presentación con NFC · frank-abanto.pages.dev/tarjeta</span>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═════ CÓMO FUNCIONA (el proceso del taller) ═════ -->
+<section class="como" id="como">
+  <div class="in">
+    <span class="mono">Cómo funciona</span>
+    <h2>Como todo en el taller: <em>a tu medida.</em></h2>
+    <ol class="pasos">
+      <li><span class="mono">01 · Medir</span><p>Le cuentas a Sofía qué negocio tienes y qué buscas. Frank te escribe en menos de 24 horas.</p></li>
+      <li><span class="mono">02 · Trazar</span><p>Diseño las piezas con tu marca: tus colores, tu logo, tus palabras. Las apruebas antes de imprimir.</p></li>
+      <li><span class="mono">03 · Coser</span><p>Imprimo, grabo cada chip y lo pruebo con celulares Android y iPhone.</p></li>
+      <li><span class="mono">04 · Entregar</span><p>Te lo dejo listo. Si cambias de número o de dirección, actualizo el enlace sin volver a grabar nada.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ═════ EJEMPLO ═════ -->
+<section class="ejemplo" id="ejemplo">
+  <div class="in">
+    <span class="mono">Ejemplo · negocio ficticio</span>
+    <h2>Con la marca de cada negocio, no con la mía.</h2>
+    <p class="nota">Así se vería para una pollería: su color, su logo y sus palabras. Cada negocio recibe su propio diseño.</p>
+
+    <div class="piezas lucho">
+      <div class="pieza">
+        <div class="marco"><div class="stand">
+          <span class="marca">DON LUCHO</span>
+          <div class="t">¿Te gustó<br>el <em>pollito</em>?</div>
+          <div class="st">Cuéntalo en Google. Nos ayuda muchísimo y te toma 30 segundos.</div>
+          <div class="zona">
+            <img src="/nfc-qr-ejemplo.svg" alt="Código QR de ejemplo" width="92" height="92">
+            <p><svg width="26" height="26" viewBox="0 0 34 34" fill="none" stroke="#2a1608" stroke-width="2" stroke-linecap="round"><rect x="9" y="5" width="13" height="24" rx="3"/><path d="M25 12c1.6 1.4 1.6 8.6 0 10M28 9c3 2.6 3 13.4 0 16" stroke="#c8321f"/></svg>Acerca tu celular<br>o escanea el código</p>
+          </div>
+        </div></div>
+        <span class="mono">Stand de mostrador</span>
+      </div>
+
+      <div class="pieza">
+        <div class="marco"><div class="base grano"><div class="sticker">
+          <small>DON LUCHO</small>
+          <b>¿Todo rico?<br>Cuéntanos</b>
+          <span><svg class="ico" width="15" height="15" viewBox="0 0 34 34" fill="none" stroke="#2a1608" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="5" width="13" height="24" rx="3"/><path d="M25 12c1.6 1.4 1.6 8.6 0 10M28 9c3 2.6 3 13.4 0 16" stroke="#c8321f"/></svg>Acerca tu celular</span>
+        </div></div></div>
+        <span class="mono">Sticker para cada mesa</span>
+      </div>
+
+      <div class="pieza">
+        <div class="marco"><div class="cel-l"><div class="p">
+          <div class="cab grano"><b>DL</b></div>
+          <div class="cuerpo">
+            <h5>Pollería<br>Don Lucho</h5>
+            <div class="lema">El pollo a la brasa de siempre.</div>
+            <div class="datos">Centro de Cajamarca<br>Todos los días, 12:00 – 22:00</div>
+            <div class="bs"><span class="a">Pedir por WhatsApp</span><span class="b">Cómo llegar</span></div>
+          </div>
+        </div></div></div>
+        <span class="mono">Tarjeta digital del dueño</span>
+      </div>
+    </div>
+
+    <div class="aviso">
+      <span>Sin precios: cada negocio es distinto. Sofía te pregunta lo justo y Frank te escribe con una propuesta.</span>
+      <span>No prometemos un número de reseñas: hacemos que pedirlas sea fácil.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═════ PREGUNTAS ═════ -->
+<section class="preguntas" id="preguntas">
+  <div class="in">
+    <span class="mono">Preguntas frecuentes</span>
+    <h2>Lo que suelen preguntar.</h2>
+    <div class="lista">
+      <details><summary>¿Mis clientes necesitan instalar una app?</summary><p>No. Acercan el celular y se abre solo. Si su celular no tiene NFC, escanean el código QR con la cámara.</p></details>
+      <details><summary>¿Funciona con cualquier celular?</summary><p>Con la mayoría de celulares actuales, Android y iPhone. Para los que no tienen NFC, cada pieza lleva también su código QR.</p></details>
+      <details><summary>¿Me garantizan más reseñas?</summary><p>No prometemos un número. Lo que hacemos es que dejar una reseña tome segundos: el cliente no tiene que buscar tu negocio en Google.</p></details>
+      <details><summary>¿Se puede pedir que solo dejen cinco estrellas?</summary><p>No. Google no permite filtrar ni pedir solo reseñas buenas, y podría retirarlas. Te damos el acceso directo; la opinión es de tu cliente.</p></details>
+      <details><summary>¿Qué pasa si cambio de número, de dirección o de redes?</summary><p>Las piezas guardan un enlace que yo administro. Se actualiza en minutos y no hay que volver a grabar ni a imprimir.</p></details>
+      <details><summary>¿Cuánto cuesta?</summary><p>Depende de cuántas piezas necesitas y de cuáles. Cuéntale a Sofía de tu negocio y Frank te escribe con una propuesta, sin compromiso.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="cierre">
+  <div class="in">
+    <h2>¿Lo probamos en <em>tu negocio?</em></h2>
+    <a class="btn uno" href="/#sofia-nfc"><i></i>Cuéntale a Sofía de tu negocio</a>
+  </div>
+</section>
+</main>
+
+<footer class="pie-pag">
+  <a href="/" class="marca"><img src="/logo.svg" alt="" width="26" height="26">Frank Abanto</a>
+  <nav aria-label="Pie"><a href="/">Inicio</a><a href="/tarjeta">Mi tarjeta</a><a href="/privacidad">Privacidad</a></nav>
+  <span>© 2026 · Cajamarca, Perú · Software e IA a tu medida</span>
+</footer>
+
+<script>
+// Un solo momento, cuando la escena se ve: el celular se acerca al sticker, lo lee y aparece la reseña; las estrellas se llenan con calma.
+const e = document.getElementById('escena'), est = [...document.querySelectorAll('#estrellas svg')];
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function jugar(){
+  if (quieto){ e.classList.add('acerca','toque'); est.forEach(s => s.classList.add('on')); return; }
+  setTimeout(() => e.classList.add('acerca'), 300);
+  setTimeout(() => e.classList.add('toque'), 1500);
+  est.forEach((s, i) => setTimeout(() => s.classList.add('on'), 2600 + i * 180));
+}
+let hecho = false; const una = () => { if (!hecho){ hecho = true; jugar(); } };
+const r = e.getBoundingClientRect();
+if (r.top < innerHeight * .7 && r.bottom > 0) addEventListener('load', una);   // ya se ve al abrir (computadora)
+else new IntersectionObserver((ents, o) => { if (ents[0].isIntersecting){ o.disconnect(); una(); } }, {threshold: .5}).observe(e);   // celular: al llegar a ella
+</script>
+</body>
+</html>
