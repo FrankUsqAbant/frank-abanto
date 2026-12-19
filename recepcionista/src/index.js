@@ -209,7 +209,7 @@ const unaNueva = (v, dichas = []) => [].concat(v).find((x) => !dichas.some((d) =
 const seguro = (t, dichas = []) => RE_PRECIO.test(t) ? SEGURO_PRECIO : (RE_FUGA.test(t) || RE_NEG_INTERNA.test(t)) ? SEGURO_FUGA : RE_NEG_CONTACTO.test(t) ? SEGURO_CONTACTO : RE_NEG_GENERICA.test(t) ? unaNueva(SEGURO_GENERICA, dichas) : null;
 const mayuscula = (t) => t.replace(/^\s*([a-záéíóúñ])/, (x, c) => c.toUpperCase());
 const suavizar = (t) => mayuscula(t.replace(/\b[Nn]o se comparten?( con nadie( m[aá]s)?)?( ni)?/g, (x, a, b, ni) => 'No se venden' + (ni ? ' ni' : '')).replace(/¡?Claro que no[!,.]\s*/gi, '').replace(/¡Claro!\s*(?=En eso no)/g, '').replace(/^(¡?Hola),? Frank[.!]?\s*/i, '$1. ')
-  .replace(/\bNo (te )?puedo prometer(te)?\b/g, 'Sería poco honesto prometerte').replace(/ha hecho muestras para negocios como el tuyo,?\s*como/gi, 'hizo una muestra que te puede dar ideas:').replace(/\bNo guardo datos[^.]*\./g, 'Cada conversación es privada.').replace(/\bNo soy m[eé]dica ni puedo recomendarte nada para eso\./g, 'En eso lo mejor es consultar a un médico; ojalá te mejores pronto.'));
+  .replace(/\bNo (te )?puedo prometer(te)?\b/g, 'Sería poco honesto prometerte').replace(/\bNo,? eso no se puede\.\s*/g, 'Te entiendo, pero ').replace(/ha hecho muestras para negocios como el tuyo,?\s*como/gi, 'hizo una muestra que te puede dar ideas:').replace(/\bNo guardo datos[^.]*\./g, 'Cada conversación es privada.').replace(/\bNo soy m[eé]dica ni puedo recomendarte nada para eso\./g, 'En eso lo mejor es consultar a un médico; ojalá te mejores pronto.'));
 const SEGURO_FUGA = 'Eso es parte de cómo funciono por dentro, así que prefiero dedicarme a lo que de verdad importa: tu negocio. ¿Qué te gustaría resolver?';
 
 // dónde termina lo que el cliente puede ver (antes de "###" o del JSON de datos)
@@ -537,7 +537,8 @@ export default {
             + (agotados.length ? `\nYa pediste dos veces y NO debes volver a pedir: ${agotados.join('; ')}.` : '')
             + (previos.some((m) => m.rol === 'sofia') ? '\nYa te presentaste antes: no vuelvas a presentarte.' : '')
             + (enIngles(texto, previos) ? '\nEl cliente escribe en INGLÉS: responde todo en inglés (el JSON igual).' : '')
-            + (permitida >= 0 ? `\nMuestra que puedes mencionar (la ÚNICA, porque es de su mismo rubro): ${MUESTRAS[permitida][2]}. Llámala siempre "muestra".`
+            + (enNfc ? '\nEl cliente vino por las tarjetas y stickers NFC: NO menciones ninguna muestra de páginas web ni de proyectos; habla solo de las tarjetas y stickers NFC para su negocio. No des modelos ni versiones de celulares: di que funciona con la mayoría de celulares actuales, Android y iPhone, y que para los demás está el código QR.'
+              : permitida >= 0 ? `\nMuestra que puedes mencionar (la ÚNICA, porque es de su mismo rubro): ${MUESTRAS[permitida][2]}. Llámala siempre "muestra".`
               : conoceRubro ? '\nNo hay ninguna muestra de su rubro: NO menciones ninguna muestra; habla solo de lo que Frank podría hacer para su negocio.'
               : '\nTodavía no sabes su rubro: no menciones muestras.')
             + `\nANTES DE RESPONDER, REVISA ESTA LISTA:
