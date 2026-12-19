@@ -1437,6 +1437,7 @@ function abrirSola(){
   setTimeout(() => $('txt').focus({preventScroll: true}), quieto ? 0 : 600);
 }
 document.querySelectorAll('[data-recep]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); abrirSola(); }));
+if (location.hash === '#sofia') addEventListener('load', () => setTimeout(abrirSola, quieto ? 0 : 900));   // la tarjeta NFC enlaza aquí: abre a Sofía directo
 
 })();
 </script>
