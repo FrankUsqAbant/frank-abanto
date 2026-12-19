@@ -1,7 +1,7 @@
 // Dirección corta de las guías de los reels: frank-abanto.pages.dev/menu → abre la guía de ese reel.
 // La palabra se busca en n8n (reels publicados de los últimos 30 días). Lo demás sigue igual:
 // si no es una palabra de guía, se sirve la página normal; si no existe, lleva a servicios.
-const RESERVADAS = new Set(['privacidad', 'proyectos', 'recepcionista', 'index', '404', 'robots', 'sitemap', 'llms']);
+const RESERVADAS = new Set(['privacidad', 'proyectos', 'recepcionista', 'index', '404', 'robots', 'sitemap', 'llms', 'tarjeta', 'resena', 'nfc']);   // páginas propias: no se consulta n8n (más rápido)
 
 export async function onRequest({ request, params, next }) {
   let p = '';

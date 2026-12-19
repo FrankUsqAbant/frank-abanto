@@ -8,6 +8,7 @@
 - Automatización de procesos: dejar de copiar y pegar datos entre hojas, correos y sistemas.
 - Integraciones entre herramientas (APIs) para que la información viva en un solo lugar.
 - Dashboards con los números del negocio en una pantalla.
+- Extra: [tarjetas y stickers con NFC](https://frank-abanto.pages.dev/nfc) con la marca del negocio, para que sus clientes dejen reseñas en Google o guarden su contacto con un toque.
 
 ## Cómo trabaja
 1. Medir: una llamada de 30 minutos para entender el negocio.
@@ -23,9 +24,7 @@
 - Más proyectos y laboratorio: [GitHub de Frank](https://github.com/FrankUsqAbant)
 
 ## Contacto
-- Sitio y asistente Sofía (responde al instante): https://frank-abanto.pages.dev
-- WhatsApp: https://wa.me/51975713580 (+51 975 713 580)
-- Correo: usquizafranquer@gmail.com
+- El único canal de contacto es Sofía, su asistente, en https://frank-abanto.pages.dev (responde al instante; Frank escribe en menos de 24 horas).
 - LinkedIn: https://www.linkedin.com/in/frankabanto
 - Instagram: https://www.instagram.com/abanto.dev
 - Política de privacidad: https://frank-abanto.pages.dev/privacidad

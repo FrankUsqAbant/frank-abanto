@@ -156,6 +156,9 @@ section{position:relative}
 .lista li:hover .n{color:var(--hilo)}
 .nota-serv{margin-top:34px;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;font-size:15px;color:var(--gris-claro)}
 .nota-serv a{color:var(--tinta);font-weight:600;text-underline-offset:5px}
+.extra-nfc{margin-top:14px;font-size:14px;color:var(--gris-claro)}
+.extra-nfc a{color:inherit;text-underline-offset:4px}
+@media (pointer:coarse){.extra-nfc a{display:inline-flex;align-items:center;min-height:44px}}
 
 /* 4 · proceso: la cinta métrica */
 .proc{background:var(--papel);color:var(--tinta)}
@@ -584,6 +587,7 @@ body::after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;opa
       <li><span class="n">05</span><h3>Dashboards y datos</h3><div class="d">Decide con números claros en una pantalla, no con hojas sueltas ni intuición.</div></li>
     </ol>
     <p class="nota-serv"><span>Sin precios fijos: te envío una cotización según lo que necesitas.</span><a href="#probador" data-recep>Cotización sin compromiso ↗</a></p>
+    <p class="extra-nfc">Extra del taller: <a href="/nfc">tarjetas y stickers NFC para reseñas y contacto</a></p>
   </div>
 </section>
 
@@ -727,7 +731,7 @@ body::after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;opa
 
 <footer>
   <a class="marca-nav" href="#inicio" aria-label="Frank Abanto - Inicio"><img src="logo.svg" alt="" width="30" height="30" class="logo-nav"><span class="firma">Frank Abanto</span></a>
-  <nav aria-label="Pie"><span class="grupo"><a href="#probador" data-recep>Escríbeme</a><a href="https://www.instagram.com/abanto.dev" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.linkedin.com/in/frankabanto" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/FrankUsqAbant" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/FrankUsqAbanto" target="_blank" rel="noopener noreferrer">X</a></span><span class="grupo"><a href="#servicios">Servicios</a><a href="#proyectos">Proyectos</a><a href="/privacidad">Privacidad</a></span></nav>
+  <nav aria-label="Pie"><span class="grupo"><a href="#probador" data-recep>Escríbeme</a><a href="https://www.instagram.com/abanto.dev" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.linkedin.com/in/frankabanto" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/FrankUsqAbant" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/FrankUsqAbanto" target="_blank" rel="noopener noreferrer">X</a></span><span class="grupo"><a href="#servicios">Servicios</a><a href="#proyectos">Proyectos</a><a href="/nfc">Tarjetas NFC</a><a href="/privacidad">Privacidad</a></span></nav>
   <span>© 2026 Frank Abanto · Cajamarca, Perú · Software e IA a tu medida</span>
 </footer>
 
@@ -1437,7 +1441,14 @@ function abrirSola(){
   setTimeout(() => $('txt').focus({preventScroll: true}), quieto ? 0 : 600);
 }
 document.querySelectorAll('[data-recep]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); abrirSola(); }));
-if (location.hash === '#sofia') addEventListener('load', () => setTimeout(abrirSola, quieto ? 0 : 900));   // la tarjeta NFC enlaza aquí: abre a Sofía directo
+function abrirNfc(){
+  abrirSofia('Hola, soy Sofía, la asistente del taller de Frank (un asistente con IA). Qué bueno que te interesen las tarjetas NFC. ¿Qué negocio tienes? ¿Buscas más reseñas en Google, tarjetas de presentación o ambas?',
+    ['Quiero más reseñas', 'Tarjetas para mi equipo', 'Las dos cosas']);
+  $('recep').scrollIntoView({behavior: quieto ? 'auto' : 'smooth', block: 'center'});
+  setTimeout(() => $('txt').focus({preventScroll: true}), quieto ? 0 : 600);
+}
+// la tarjeta NFC (#sofia) y la página /nfc (#sofia-nfc) enlazan aquí: abre a Sofía directo
+if (location.hash === '#sofia' || location.hash === '#sofia-nfc') addEventListener('load', () => setTimeout(location.hash === '#sofia-nfc' ? abrirNfc : abrirSola, quieto ? 0 : 900));
 
 })();
 </script>
