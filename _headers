@@ -21,3 +21,7 @@
 
 /proyectos.json
   Cache-Control: public, max-age=300
+
+/frank-abanto.vcf
+  Content-Type: text/vcard; charset=utf-8
+  Content-Disposition: attachment; filename="Frank Abanto.vcf"

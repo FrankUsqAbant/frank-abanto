@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Frank Abanto · Software e IA hechos a tu medida</title>
+<meta name="description" content="Tarjeta de Frank Abanto: páginas web, asistentes con IA y automatizaciones a la medida de tu negocio.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://frank-abanto.pages.dev/">
+<meta name="theme-color" content="#0e0d0b">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="Frank Abanto · Software e IA hechos a tu medida">
+<meta property="og:image" content="https://frank-abanto.pages.dev/og-image.jpg">
+<link rel="preload" href="/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/instrument-serif-400.woff2) format("woff2")}
+@font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url(/fonts/instrument-serif-400-italic.woff2) format("woff2")}
+@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/inter-variable.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:100 800;font-display:swap;src:url(/fonts/jetbrains-mono-variable.woff2) format("woff2")}
+:root{--tinta:#0e0d0b;--papel:#f4f2ee;--hilo:#ff5a36;--gris:#8d887e}
+*{box-sizing:border-box;margin:0}
+html{background:var(--tinta);color-scheme:dark}
+body{min-height:100svh;color:var(--papel);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(120% 60% at 50% 0%,#24201a 0%,var(--tinta) 60%) no-repeat,var(--tinta)}
+main{max-width:460px;min-height:100svh;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 26px max(22px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.arriba{display:flex;justify-content:space-between;align-items:center}
+.arriba img{width:34px;height:34px}
+.arriba span{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;color:var(--gris)}
+.foto{margin-top:clamp(22px,6svh,48px);width:96px;height:96px;position:relative}
+.foto img{width:96px;height:96px;border-radius:50%;object-fit:cover;display:block}
+.foto svg{position:absolute;inset:-8px;width:112px;height:112px}
+h1{font-family:"Instrument Serif",serif;font-weight:400;font-size:clamp(46px,14vw,58px);line-height:.95;letter-spacing:-.01em;margin-top:clamp(16px,3.5svh,28px)}
+.medida{font-family:"Instrument Serif",serif;font-style:italic;font-size:clamp(22px,6.6vw,27px);color:#d9d4cb;margin-top:10px;position:relative;display:inline-block;align-self:flex-start}
+.medida svg{position:absolute;left:0;bottom:-10px;width:100%;height:14px;overflow:visible}
+.puntada{fill:none;stroke:var(--hilo);stroke-width:2;stroke-linecap:round;stroke-dasharray:7 6}
+.cosido{animation:coser 1.1s cubic-bezier(.65,0,.35,1) .25s both}
+@keyframes coser{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.que{font-size:15px;line-height:1.55;color:var(--gris);margin-top:24px;max-width:330px}
+.acciones{margin-top:auto;padding-top:28px;display:grid;gap:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:16px;font-size:16px;font-weight:500;text-decoration:none;transition:transform .2s ease,background-color .2s ease}
+.btn:active{transform:scale(.98)}
+.uno{background:var(--papel);color:var(--tinta)}
+.dos{border:1px solid #3a362f;color:var(--papel)}
+.dos i{width:8px;height:8px;border-radius:50%;background:var(--hilo);box-shadow:0 0 0 4px rgba(255,90,54,.18)}
+.redes{display:flex;justify-content:space-between;margin-top:8px}
+.redes a{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.05em;color:var(--gris);text-decoration:none;min-height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+a:focus-visible{outline:2px solid var(--hilo);outline-offset:3px}
+@media (hover:hover){.dos:hover{background:#1a1814}.redes a:hover{color:var(--papel)}}
+@media (prefers-reduced-motion:reduce){.cosido{animation:none}.btn{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="arriba"><img src="/logo.svg" alt="" width="34" height="34"><span>CAJAMARCA · PERÚ</span></div>
+  <div class="foto">
+    <img src="/frank-avatar.webp" alt="Frank Abanto" width="96" height="96">
+    <svg viewBox="0 0 112 112" aria-hidden="true"><circle class="puntada cosido" cx="56" cy="56" r="53"/></svg>
+  </div>
+  <h1>Frank<br>Abanto</h1>
+  <p class="medida">Software e IA hechos a tu medida.<svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path class="puntada cosido" d="M2 8 C 80 2, 180 13, 298 5"/></svg></p>
+  <p class="que">Páginas web, asistentes con IA y automatizaciones para negocios que quieren crecer sin complicarse.</p>
+  <div class="acciones">
+    <a class="btn uno" href="/frank-abanto.vcf" download="Frank Abanto.vcf">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/><path d="M19 3v6M16 6h6"/></svg>
+      Guardar contacto</a>
+    <a class="btn dos" href="/#sofia"><i aria-hidden="true"></i>Habla con Sofía</a>
+  </div>
+  <nav class="redes" aria-label="Redes">
+    <a href="/">Web</a>
+    <a href="https://www.instagram.com/abanto.dev" rel="noopener">Instagram</a>
+    <a href="https://www.linkedin.com/in/frankabanto" rel="noopener">LinkedIn</a>
+    <a href="https://github.com/FrankUsqAbant" rel="noopener">GitHub</a>
+    <a href="https://x.com/FrankUsqAbanto" rel="noopener" aria-label="X (Twitter)">X</a>
+  </nav>
+</main>
+</body>
+</html>
