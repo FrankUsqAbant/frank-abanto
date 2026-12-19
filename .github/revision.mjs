@@ -1,113 +1,99 @@
-// Revisión de diseño: capturas de página completa en 8 tamaños (en hojas de tiras) + detalles medidos.
-// Salida: out/rev-<tamaño>.jpg (hoja), out/rev-<tamaño>-sec-<n>.jpg (secciones a tamaño real en 375 y 1440), out/revision.txt
-import { chromium, devices } from 'playwright';
-import sharp from 'sharp';
-import fs from 'fs';
-const URL = process.env.URL || 'https://frank-abanto.pages.dev/';
-const out = []; const log = (s) => { out.push(s); console.log(s); };
-const tam = [
-  ['320', { viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }],
-  ['375', { ...devices['iPhone 13 mini'], viewport: { width: 375, height: 812 } }],
-  ['414', { viewport: { width: 414, height: 896 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }],
-  ['movil-horizontal', { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }],
-  ['768', { viewport: { width: 768, height: 1024 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }],
-  ['1024', { viewport: { width: 1024, height: 768 }, deviceScaleFactor: 1 }],
-  ['1440', { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }],
-  ['1920', { viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 }],
-];
-const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+// Revisión de la página /nfc (y de lo que tocó la rama): tamaños, animación, movimiento reducido, preguntas, 4G lento, Lighthouse, accesibilidad, Sofía con saludo NFC y rapidez de /tarjeta.
+import { chromium } from 'playwright';
+import AxeBuilder from '@axe-core/playwright';
+import { execSync } from 'node:child_process';
+import fs from 'node:fs';
 
-// hoja: corta la página completa en tiras y las pone lado a lado
-async function hoja(png, nombre, anchoCss, altoTira) {
-  const img = sharp(png); const { width, height } = await img.metadata();
-  const esc = width / anchoCss, tira = Math.round(altoTira * esc), n = Math.ceil(height / tira);
-  const piezas = [];
-  for (let i = 0; i < n; i++) { const h = Math.min(tira, height - i * tira); piezas.push({ input: await sharp(png).extract({ left: 0, top: i * tira, width, height: h }).toBuffer(), left: i * (width + 20), top: 0 }); }
-  const lienzo = sharp({ create: { width: n * (width + 20), height: tira, channels: 3, background: '#7a7a7a' } }).composite(piezas);
-  const final = await lienzo.png().toBuffer();
-  await sharp(final).resize({ width: Math.min(2400, n * (width + 20)) }).jpeg({ quality: 78 }).toFile(`out/rev-${nombre}.jpg`);
-}
+const BASE = (process.env.URL || 'https://frank-abanto.pages.dev/').replace(/\/?$/, '/');
+const NFC = BASE + 'nfc';
+const rep = []; const log = (s) => { rep.push(s); console.log(s); };
+const nav = await chromium.launch();
+const guardar = () => fs.writeFileSync('out/revision.txt', rep.join('\n') + '\n');
 
-for (const [nombre, opts] of tam) {
-  const ctx = await browser.newContext({ ...opts, locale: 'es-PE' });
-  await ctx.addInitScript(() => { try { localStorage.setItem('sofia-prueba', '1'); } catch (e) {} });
-  const page = await ctx.newPage();
-  const errores = []; page.on('pageerror', (e) => errores.push(e.message));
-  await page.goto(URL, { waitUntil: 'networkidle' }); await page.waitForTimeout(2500);
-  // CLS con sus causas
-  await page.evaluate(() => { window.__cls = []; new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) window.__cls.push({ v: e.value, s: (e.sources || []).map((s) => (s.node?.id || s.node?.className || s.node?.nodeName || '?').toString().slice(0, 30)) }); })).observe({ type: 'layout-shift', buffered: true }); });
-  // coser una muestra y abrir a Sofía (estado más completo)
-  await page.fill('#neg', 'Panadería Luna'); await page.check('input[name=tipo][value=web]', { force: true }); await page.click('#coser'); await page.waitForTimeout(9000);
-  // recorrer para disparar apariciones
-  const alto = await page.evaluate(() => document.documentElement.scrollHeight);
-  for (let y = 0; y < alto; y += 400) { await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), y); await page.waitForTimeout(120); }
-  await page.waitForTimeout(800); await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(600);
-  // detalles medidos
-  const d = await page.evaluate(() => {
-    const W = document.documentElement.clientWidth, vis = (e) => { const s = getComputedStyle(e); const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.opacity !== '0' && !e.closest('.sr,[hidden],[aria-hidden=true]'); };
-    const textos = [...document.querySelectorAll('h1,h2,h3,h4,p,li,a,button,label,span,small,figcaption,dd,dt')].filter((e) => vis(e) && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()));
-    const chicos = textos.filter((e) => parseFloat(getComputedStyle(e).fontSize) < 12).map((e) => `${parseFloat(getComputedStyle(e).fontSize).toFixed(1)}px "${e.textContent.trim().slice(0, 28)}"`);
-    // huérfanas: última línea con una sola palabra en títulos y párrafos
-    const huerf = [];
-    for (const e of document.querySelectorAll('h1,h2,h3,p,.bajada')) {
-      if (!vis(e) || e.closest('.sr')) continue; const words = e.textContent.trim().split(/\s+/); if (words.length < 4) continue;
-      const rg = document.createRange(); rg.selectNodeContents(e); const rs = [...rg.getClientRects()].filter((r) => r.width > 1);
-      if (rs.length < 2) continue; const lineas = {}; rs.forEach((r) => { const k = Math.round(r.bottom / 4); lineas[k] = (lineas[k] || 0) + r.width; });
-      const ks = Object.keys(lineas).map(Number).sort((a, b) => a - b); if (ks.length < 2) continue;
-      const ult = lineas[ks[ks.length - 1]], ancho = e.getBoundingClientRect().width; const ultPal = words[words.length - 1];
-      if (ult < ancho * .2 && ult < ultPal.length * parseFloat(getComputedStyle(e).fontSize) * .75) huerf.push(`"…${words.slice(-3).join(' ')}" (${e.tagName.toLowerCase()})`);
+try {
+  // 1) tamaños: desborde, objetivos táctiles, errores, CSP y estado final de la animación
+  log('== /nfc EN 8 TAMAÑOS ==');
+  const tam = [[320, 568, true], [360, 740, true], [390, 844, true], [412, 915, true], [768, 1024, true], [1024, 768, false], [1366, 768, false], [1920, 1080, false]];
+  for (const [w, h, tactil] of tam) {
+    const ctx = await nav.newContext({ viewport: { width: w, height: h }, hasTouch: tactil, isMobile: tactil && w < 900 });
+    const p = await ctx.newPage(); const err = [];
+    p.on('pageerror', (e) => err.push(e.message));
+    p.on('console', (m) => { if (m.type() === 'error') err.push(m.text().slice(0, 140)); });
+    await p.goto(NFC, { waitUntil: 'networkidle' }); await p.waitForTimeout(5500);
+    if ([390, 1366].includes(w)) {
+      await p.screenshot({ path: `out/nfc-${w}-portada.png` });
+      await p.screenshot({ path: `out/nfc-${w}-completa.png`, fullPage: true });
     }
-    // imágenes borrosas
-    const borrosas = [...document.images].filter((i) => vis(i) && i.complete && i.naturalWidth && i.naturalWidth < i.getBoundingClientRect().width * Math.min(devicePixelRatio, 2) * .85).map((i) => `${(i.currentSrc || i.src).split('/').pop()} ${i.naturalWidth}px para ${Math.round(i.getBoundingClientRect().width)}px x${devicePixelRatio}`);
-    // textos que se salen de su caja o de la pantalla
-    const cortados = textos.filter((e) => { const r = e.getBoundingClientRect(); return r.right > W + 1 || r.left < -1 || (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflow !== 'visible' && getComputedStyle(e).textOverflow !== 'ellipsis'); }).map((e) => `"${e.textContent.trim().slice(0, 28)}"`).slice(0, 8);
-    // textos encimados (texto sobre texto, de bloques distintos)
-    const cajas = textos.filter((e) => getComputedStyle(e).position !== 'fixed').map((e) => ({ e, r: e.getBoundingClientRect() })).map((o) => ({ ...o, top: o.r.top + scrollY }));
-    const enc = [];
-    for (let i = 0; i < cajas.length && enc.length < 8; i++) for (let j = i + 1; j < cajas.length; j++) {
-      const a = cajas[i], b = cajas[j]; if (a.e.contains(b.e) || b.e.contains(a.e)) continue;
-      const x = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), y = Math.min(a.top + a.r.height, b.top + b.r.height) - Math.max(a.top, b.top);
-      if (x > 6 && y > 6) { enc.push(`"${a.e.textContent.trim().slice(0, 20)}" × "${b.e.textContent.trim().slice(0, 20)}"`); break; }
-    }
-    const desborde = document.documentElement.scrollWidth - W;
-    return { chicos: [...new Set(chicos)].slice(0, 12), huerf: [...new Set(huerf)].slice(0, 12), borrosas, cortados, enc, desborde, cls: window.__cls };
-  });
-  const cls = d.cls.reduce((s, e) => s + e.v, 0);
-  log(`== ${nombre} == desborde ${d.desborde}px · CLS ${cls.toFixed(3)} ${d.cls.filter((e) => e.v > .005).map((e) => `${e.v.toFixed(3)}:${e.s.join('/')}`).join(' ')}`);
-  log(`  letra < 12px: ${d.chicos.join(' | ') || '—'}`);
-  log(`  palabra sola al final: ${d.huerf.join(' | ') || '—'}`);
-  log(`  imágenes borrosas: ${d.borrosas.join(' | ') || '—'}`);
-  log(`  textos cortados: ${d.cortados.join(' | ') || '—'}`);
-  log(`  texto sobre texto: ${d.enc.join(' | ') || '—'}`);
-  if (errores.length) log(`  ERRORES: ${errores.join(' | ')}`);
-  // capturas
-  const png = await page.screenshot({ fullPage: true, animations: 'disabled' });
-  const w = opts.viewport.width; await hoja(png, nombre, w, w < 500 ? 1500 : w < 900 ? 1700 : 2000);
-  if (nombre === '375' || nombre === '1440') {
-    const secs = await page.evaluate(() => [...document.querySelectorAll('section, footer')].map((s) => { const r = s.getBoundingClientRect(); return [Math.round(r.top + scrollY), Math.round(r.height)]; }));
-    let k = 0;
-    for (const [top, h] of secs) {
-      const esc = opts.deviceScaleFactor || 1, img = sharp(png), m = await img.metadata();
-      const t = Math.round(top * esc), hh = Math.min(Math.round(Math.min(h, 1800) * esc), m.height - t); if (hh <= 0) continue;
-      await sharp(png).extract({ left: 0, top: t, width: m.width, height: hh }).resize({ width: nombre === '375' ? 600 : 1300 }).jpeg({ quality: 80 }).toFile(`out/rev-${nombre}-sec-${++k}.jpg`);
-    }
+    const d = await p.evaluate((tactil) => {
+      const ancho = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+      const chicos = tactil ? [...document.querySelectorAll('a,button,summary')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height && (r.height < 44 || r.width < 44); })
+        .map((e) => (e.textContent || e.tagName).trim().slice(0, 24)) : [];
+      const fuera = [...document.querySelectorAll('h1,h2,h3,p,a,summary,.cel')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1); })
+        .map((e) => (e.className || e.tagName) + ':' + (e.textContent || '').trim().slice(0, 18));
+      const esc = document.getElementById('escena');
+      return { ancho, chicos, fuera, clases: esc.className, estrellas: document.querySelectorAll('#estrellas .on').length };
+    }, tactil);
+    log(`${w}x${h}: desborde ${d.ancho}px · objetivos<44: ${d.chicos.length} ${JSON.stringify(d.chicos.slice(0, 5))} · fuera: ${JSON.stringify(d.fuera)} · animación «${d.clases}» estrellas ${d.estrellas}/5${err.length ? ' · ERRORES ' + JSON.stringify(err.slice(0, 3)) : ''}`);
+    await ctx.close();
   }
-  // estados: botón y enlace al pasar el cursor / foco con teclado (escritorio)
-  if (nombre === '1440') {
-    await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await page.keyboard.press('Tab');
-    await page.screenshot({ path: 'out/rev-1440-foco.jpg', type: 'jpeg', quality: 80 });
+
+  // 2) movimiento reducido: se ve el estado final sin animar
+  { const ctx = await nav.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', isMobile: true, hasTouch: true });
+    const p = await ctx.newPage(); await p.goto(NFC, { waitUntil: 'networkidle' }); await p.waitForTimeout(400);
+    const r = await p.evaluate(() => ({ c: document.getElementById('escena').className, e: document.querySelectorAll('#estrellas .on').length }));
+    log(`== MOVIMIENTO REDUCIDO == «${r.c}» estrellas ${r.e}/5 (a los 0,4 s)`); await ctx.close(); }
+
+  // 3) preguntas frecuentes con teclado
+  { const ctx = await nav.newContext({ viewport: { width: 1366, height: 768 } }); const p = await ctx.newPage();
+    await p.goto(NFC, { waitUntil: 'networkidle' });
+    await p.locator('summary').first().focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
+    const abierta = await p.evaluate(() => document.querySelector('details').open);
+    log(`== PREGUNTAS == se abre con Enter: ${abierta} · total ${await p.locator('details').count()}`); await ctx.close(); }
+
+  // 4) accesibilidad
+  { const ctx = await nav.newContext({ viewport: { width: 1366, height: 768 } }); const p = await ctx.newPage();
+    await p.goto(NFC, { waitUntil: 'networkidle' }); await p.waitForTimeout(5000);
+    const a = await new AxeBuilder({ page: p }).analyze();
+    log(`== ACCESIBILIDAD (axe) == ${a.violations.length} problemas ${JSON.stringify(a.violations.map((v) => v.id + '×' + v.nodes.length))}`); await ctx.close(); }
+
+  // 5) celular con 4G lento y CPU lenta: primera pintura, mayor pintura y peso
+  log('== CELULAR 4G LENTO (1,6 Mbps, 150 ms, CPU x4) ==');
+  for (const ruta of ['nfc', 'tarjeta', '']) {
+    const ctx = await nav.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const p = await ctx.newPage(); const cdp = await ctx.newCDPSession(p);
+    await cdp.send('Network.enable');
+    await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 1.6e6 / 8, uploadThroughput: 750e3 / 8 });
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    let bytes = 0; cdp.on('Network.loadingFinished', (e) => { bytes += e.encodedDataLength; });
+    await p.addInitScript(() => { window.__lcp = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__lcp = e.startTime; }).observe({ type: 'largest-contentful-paint', buffered: true }); });
+    const t0 = Date.now(); await p.goto(BASE + ruta, { waitUntil: 'load', timeout: 60000 }); const carga = Date.now() - t0;
+    await p.waitForTimeout(2500);
+    const m = await p.evaluate(() => ({ fcp: performance.getEntriesByName('first-contentful-paint')[0]?.startTime || 0, lcp: window.__lcp }));
+    log(`/${ruta}: primera pintura ${(m.fcp / 1000).toFixed(2)} s · mayor pintura ${(m.lcp / 1000).toFixed(2)} s · carga completa ${(carga / 1000).toFixed(2)} s · ${Math.round(bytes / 1024)} KB`);
+    await ctx.close();
   }
-  await ctx.close();
-}
-// páginas secundarias
-for (const [ruta, n] of [['privacidad', 'privacidad'], ['no-existe-xyz', '404']]) for (const [t, o] of [tam[1], tam[6]]) {
-  const ctx = await browser.newContext(o); const page = await ctx.newPage();
-  const base = URL.replace(/\/$/, ''); let r = await page.goto(`${base}/${ruta}`); if (r.status() === 404 && n === 'privacidad') r = await page.goto(`${base}/${ruta}.html`);
-  if (n === '404' && r.status() !== 404) await page.goto(`${base}/404.html`);
-  await page.waitForTimeout(800); const png = await page.screenshot({ fullPage: true });
-  await sharp(png).resize({ width: t === '375' ? 500 : 1200 }).jpeg({ quality: 78 }).toFile(`out/rev-${n}-${t}.jpg`);
-  log(`${n} ${t}: ${r.status()} · alto ${await page.evaluate(() => document.documentElement.scrollHeight)}px · desborde ${await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)}px`);
-  await ctx.close();
-}
-fs.writeFileSync('out/revision.txt', out.join('\n'));
-await browser.close();
+
+  // 6) Sofía abre con el saludo de NFC desde /#sofia-nfc
+  { const ctx = await nav.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); const p = await ctx.newPage();
+    await p.goto(BASE + '#sofia-nfc', { waitUntil: 'load' }); await p.waitForTimeout(4000);
+    const r = await p.evaluate(() => { const rc = document.getElementById('recep'); return { visible: !!rc && rc.getBoundingClientRect().height > 0, nfc: (rc?.innerText || '').includes('tarjetas NFC'), foco: document.activeElement?.id }; });
+    await p.screenshot({ path: 'out/sofia-nfc-390.png' });
+    log(`== SOFÍA DESDE /nfc == abierta ${r.visible} · saludo NFC ${r.nfc} · foco en «${r.foco}»`); await ctx.close(); }
+
+  // 7) rapidez del servidor para /tarjeta (esta rama ya no consulta n8n) frente a producción
+  log('== RESPUESTA DEL SERVIDOR /tarjeta (5 pedidos, mediana) ==');
+  for (const base of [BASE, 'https://frank-abanto.pages.dev/']) {
+    const t = [];
+    for (let i = 0; i < 5; i++) { const a = performance.now(); const r = await fetch(base + 'tarjeta?x=' + i, { redirect: 'manual' }); await r.arrayBuffer(); t.push(performance.now() - a); }
+    t.sort((x, y) => x - y); log(`${base}tarjeta: ${Math.round(t[2])} ms`);
+  }
+
+  // 8) Lighthouse de /nfc (celular)
+  try {
+    process.env.CHROME_PATH = chromium.executablePath();
+    execSync(`npx lighthouse "${NFC}" --quiet --output=json --output-path=out/lh-nfc.json --chrome-flags="--headless=new --no-sandbox"`, { stdio: 'ignore', timeout: 180000 });
+    const j = JSON.parse(fs.readFileSync('out/lh-nfc.json', 'utf8')); const c = j.categories, a = j.audits;
+    log(`== LIGHTHOUSE /nfc celular == rendimiento ${Math.round(c.performance.score * 100)} · accesibilidad ${Math.round(c.accessibility.score * 100)} · buenas prácticas ${Math.round(c['best-practices'].score * 100)} · SEO ${Math.round(c.seo.score * 100)} · LCP ${a['largest-contentful-paint'].displayValue} · bloqueo ${a['total-blocking-time'].displayValue} · CLS ${a['cumulative-layout-shift'].displayValue}`);
+  } catch (e) { log('Lighthouse falló: ' + String(e).slice(0, 160)); }
+} catch (e) { log('ERROR GENERAL: ' + String(e).slice(0, 300)); }
+guardar(); await nav.close();
