@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tarjetas NFC Frank Abanto · para imprenta</title>
+<style>
+/* Tamaño final (corte): 85,6 × 54 mm. Con 3 mm de sangrado por lado: 91,6 × 60 mm. Zona segura: 3 mm dentro del corte. */
+@font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;src:url(../../fonts/instrument-serif-400.woff2) format("woff2")}
+@font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;src:url(../../fonts/instrument-serif-400-italic.woff2) format("woff2")}
+@font-face{font-family:Inter;font-style:normal;font-weight:100 900;src:url(../../fonts/inter-variable.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:100 800;src:url(../../fonts/jetbrains-mono-variable.woff2) format("woff2")}
+@font-face{font-family:"La Belle Aurore";src:url(../../fonts/la-belle-aurore-firma.ttf) format("truetype")}
+@page{size:91.6mm 60mm;margin:0}
+:root{--tinta:#0e0d0b;--papel:#f4f2ee;--hilo:#ff5a36;--gris:#8d887e}
+*{box-sizing:border-box;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html,body{margin:0;padding:0}
+.pag{width:91.6mm;height:60mm;position:relative;overflow:hidden;page-break-after:always;break-after:page}
+.pag:last-child{page-break-after:auto;break-after:auto}
+.osc{background:var(--tinta);color:var(--papel)}
+.cla{background:var(--papel);color:var(--tinta)}
+.z{position:absolute;inset:6mm}               /* zona segura: 3 mm de sangrado + 3 mm dentro del corte */
+.puntada{fill:none;stroke:var(--hilo);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:5 4}
+.mono{font-family:"JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+
+/* 1 · Conóceme · frente */
+.c1f .marca{position:absolute;top:0;left:0;width:7.5mm;height:7.5mm}
+.c1f .esq{position:absolute;top:1mm;right:0;font-size:7pt;color:#a8a296}
+.c1f .nombre{position:absolute;left:0;bottom:9.5mm;font-family:"Instrument Serif",serif;font-size:27pt;line-height:.95}
+.c1f .medida{position:absolute;left:.3mm;bottom:2.6mm;font-family:"Instrument Serif",serif;font-style:italic;font-size:12pt;color:#d6d0c6}
+.c1f .medida svg{position:absolute;left:0;bottom:-1.8mm;width:100%;height:2.4mm;overflow:visible}
+.c1f .serv{position:absolute;right:0;bottom:0;font-size:7pt;line-height:1.65;color:#a8a296;text-align:right}
+
+/* reversos */
+.rev{display:grid;grid-template-columns:28mm 1fr;gap:5mm;align-items:center}
+.qr{width:28mm;height:28mm;background:var(--papel);border-radius:1.6mm;padding:.6mm}
+.qr img{width:100%;height:100%;display:block}
+.acerca{display:flex;align-items:center;gap:2.2mm;font-family:Inter,sans-serif;font-size:9pt;font-weight:600;line-height:1.25}
+.url{font-family:"JetBrains Mono",monospace;font-size:7pt;margin-top:2.6mm}
+.firma{font-family:"La Belle Aurore",cursive;font-size:15pt;margin-top:2.6mm;color:var(--hilo)}
+
+/* 2 · Reseñas · frente */
+.c2f .esq{position:absolute;top:0;left:0;font-size:7pt;color:#6f6a61}
+.c2f .titulo{position:absolute;left:0;top:7mm;font-family:"Instrument Serif",serif;font-size:23pt;line-height:1}
+.c2f .sub{position:absolute;left:.3mm;top:17mm;font-family:"Instrument Serif",serif;font-style:italic;font-size:12.5pt;color:#3f3b35}
+.c2f .sub svg{position:absolute;left:0;bottom:-1.8mm;width:100%;height:2.4mm;overflow:visible}
+.c2f .tap{position:absolute;left:0;bottom:0;display:flex;align-items:center;gap:2.2mm;font-family:Inter,sans-serif;font-size:8.5pt;font-weight:600}
+.c2f .chip{position:absolute;left:-1.2mm;bottom:-1.2mm;width:12mm;height:12mm;border-radius:50%;border:.35mm dashed rgba(255,90,54,.0)}
+.c2f .firma{position:absolute;right:0;bottom:-.6mm;font-family:"La Belle Aurore",cursive;font-size:15pt;color:var(--tinta);margin:0}
+</style>
+</head>
+<body>
+
+<!-- 1 · Conóceme · FRENTE -->
+<section class="pag osc c1f"><div class="z">
+  <img class="marca" src="../../logo.svg" alt="">
+  <span class="esq mono">Software · IA</span>
+  <div class="nombre">Frank Abanto</div>
+  <div class="medida">hecho a tu medida.<svg viewBox="0 0 100 6" preserveAspectRatio="none"><path class="puntada" d="M1 4 C 30 1, 70 6, 99 2"/></svg></div>
+  <div class="serv mono">Páginas web<br>Asistentes con IA<br>Automatización</div>
+</div></section>
+
+<!-- 1 · Conóceme · REVERSO -->
+<section class="pag cla"><div class="z rev">
+  <div class="qr" style="background:var(--papel)"><img src="qr-tarjeta-oscuro.svg" alt=""></div>
+  <div>
+    <div class="acerca">
+      <svg width="24" height="24" viewBox="0 0 34 34" fill="none" stroke="#0e0d0b" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="5" width="13" height="24" rx="3"/><path d="M25 12c1.6 1.4 1.6 8.6 0 10M28 9c3 2.6 3 13.4 0 16" stroke="#ff5a36"/></svg>
+      Acerca tu celular<br>o escanea el código
+    </div>
+    <div class="url">frank-abanto.pages.dev/tarjeta</div>
+    <div class="firma">Frank</div>
+  </div>
+</div></section>
+
+<!-- 2 · Reseñas · FRENTE -->
+<section class="pag cla c2f"><div class="z">
+  <span class="esq mono">Reseña en Google · 30 s</span>
+  <div class="titulo">¿Te gustó el trabajo?</div>
+  <div class="sub">Cuéntalo en Google, en 30 segundos.<svg viewBox="0 0 100 6" preserveAspectRatio="none"><path class="puntada" d="M1 4 C 30 1, 70 6, 99 2"/></svg></div>
+  <div class="tap">
+    <svg width="22" height="22" viewBox="0 0 34 34" fill="none" stroke="#0e0d0b" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="5" width="13" height="24" rx="3"/><path d="M25 12c1.6 1.4 1.6 8.6 0 10M28 9c3 2.6 3 13.4 0 16" stroke="#ff5a36"/></svg>
+    Acerca tu celular aquí
+  </div>
+  <div class="firma">Frank</div>
+</div></section>
+
+<!-- 2 · Reseñas · REVERSO (QR oscuro en recuadro claro: lo leen todas las cámaras) -->
+<section class="pag osc"><div class="z rev">
+  <div class="qr"><img src="qr-resena-oscuro.svg" alt=""></div>
+  <div>
+    <div class="acerca">¿Tu celular no tiene NFC?<br>Escanea el código.</div>
+    <div class="url" style="color:#cfc9bf">frank-abanto.pages.dev/resena</div>
+    <div class="firma" style="font-family:'Instrument Serif',serif;font-style:italic;font-size:16pt">Gracias.</div>
+  </div>
+</div></section>
+
+</body>
+</html>
