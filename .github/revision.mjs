@@ -1,3 +1,4 @@
+// segunda pasada tras correcciones
 // Revisión de la página /nfc (y de lo que tocó la rama): tamaños, animación, movimiento reducido, preguntas, 4G lento, Lighthouse, accesibilidad, Sofía con saludo NFC y rapidez de /tarjeta.
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
