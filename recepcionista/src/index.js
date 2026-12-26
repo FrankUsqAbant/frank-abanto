@@ -120,7 +120,7 @@ const MUESTRAS = [
   [/\b(hostal|hotel|hospedaje|alojamiento|posada|hostel)/i, /hostal aguilar/i, 'un hostal (Hostal Aguilar): el viajero ve las habitaciones y reserva por WhatsApp'],
   [/\b(cevicher|marisquer)/i, /artesano/i, 'una cevichería (Artesano)'],
   [/\b(panader|pasteler|tortas?\b|reposter|bakery)/i, /jir[eé]h/i, 'una panadería y pastelería (JIRÉH): el cliente arma su torta y la pide por WhatsApp'],
-  [/\b(calzado|zapater|zapatos|zapatillas)/i, /chavez/i, 'una tienda de calzado (Chavez Originals): vitrina interactiva y pedidos por WhatsApp'],
+  [/\b(calzado|zapater|zapatos|zapatillas)/i, /c[hl]avez/i, 'una tienda de calzado (Clavez Originals): vitrina interactiva y pedidos por WhatsApp'],
   [/\b(inmobiliari|bienes ra[ií]ces)/i, /kasa nord/i, 'una inmobiliaria (Kasa Nord)'],
   [/\b(caf[eé](?![\wáéíóúñ])|cafeter|coffee|sal[oó]n de t[eé])/i, /cascanuez/i, 'un café y salón de té (Cascanuez)'],
   [/\b(shawarma|comida r[aá]pida|hamburgues|sangucher|fast food)/i, /shekin/i, 'un local de shawarmas (Shekináh Shawarma)'],
@@ -130,7 +130,7 @@ const MUESTRAS = [
   [/\b(restaurante|restaurant|poller[ií]a|chifa|pizzer|men[uú] digital)/i, /platos ?ya/i, 'pedidos para restaurantes (PlatosYa), con tablero para la cocina'],
 ];
 const muestraDe = (texto) => MUESTRAS.findIndex(([re]) => re.test(texto));   // -1: no hay muestra de su rubro
-const RE_HABLA_MUESTRA = /\b(muestras?|samples?|hostal aguilar|jir[eé]h|chavez|kasa nord|cascanuez|artesano|shekin|simple yoga|v[eé]rtice|[aá]urea|platos ?ya)\b/i;
+const RE_HABLA_MUESTRA = /\b(muestras?|samples?|hostal aguilar|jir[eé]h|c[hl]avez|kasa nord|cascanuez|artesano|shekin|simple yoga|v[eé]rtice|[aá]urea|platos ?ya)\b/i;
 // frases que la IA a veces cuela y que no son ciertas o suenan a barrera: se cambian por la versión correcta
 function pulir(t, ingles) {
   const fr = t.split(/(?<=[.!?])\s+/).map((o) => {
