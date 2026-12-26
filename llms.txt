@@ -17,7 +17,7 @@
 4. Entregar: lo deja funcionando y enseña a usarlo.
 
 ## Proyectos
-- [Chavez Originals](https://chavez-originals.pages.dev): tienda de calzado en Cajamarca con catálogo administrable y pedidos por WhatsApp.
+- [Clavez Originals](https://chavez-originals.pages.dev): tienda de calzado en Cajamarca con catálogo administrable y pedidos por WhatsApp.
 - [Hostal Aguilar](https://hostal-aguilar.pages.dev): hospedaje en Cajamarca con reservas por WhatsApp y panel de administración.
 - [JIRÉH Panadería y Pastelería](https://jireh-pasteleria.pages.dev): catálogo de tortas con «Arma tu torta» y pedidos por WhatsApp.
 - Muestras de diseño para cafeterías, cevicherías, tiendas, clínicas, estudios e inmobiliarias: se ven en la sección Proyectos del sitio.
