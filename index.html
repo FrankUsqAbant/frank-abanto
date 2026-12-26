@@ -406,7 +406,7 @@ body::after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;opa
 .probador .nota.mono{font-family:var(--sans);font-size:12px;letter-spacing:0;text-transform:none}   /* aviso legal: legible, no en mayúsculas espaciadas */
 .probador .nombre{position:relative;height:110px;display:grid;place-items:center;margin:2px 0 6px}
 .probador .nombre canvas{position:absolute;inset:0;width:100%;height:100%}
-.probador .nombre span{font-family:var(--serif);font-style:italic;font-size:64px;line-height:1;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.probador .nombre span{font-family:var(--serif);font-style:italic;font-size:64px;line-height:1.3;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .bordando .probador .nombre span{color:transparent}
 .probador .vacio{display:grid;place-items:center;text-align:center;min-height:330px;color:var(--gris-claro);gap:10px;padding:0 20px}
 .probador .vacio b{font-family:var(--serif);font-weight:400;font-style:italic;font-size:30px;color:var(--tinta)}
@@ -495,6 +495,7 @@ body::after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;opa
 
 /* celulares muy chicos: firma y boton en una sola linea */
 .firma,.nav .pill{white-space:nowrap}
+@media (max-width:411px){.nav .firma{font-size:22px}}   /* de 381 a 411 (iPhone de 390): la firma no toca el botón de menú */
 @media (max-width:380px){.nav .firma{font-size:21px}.nav .pill{padding:10px 13px}.marca-nav{gap:8px}.acciones-nav{gap:8px}}
 @media (max-width:359px){.nav .firma{font-size:18px}.marca-nav{gap:7px}.logo-nav{width:28px;height:28px}.acciones-nav{gap:6px}.nav .pill{padding:10px 11px;font-size:12.5px}.nav .pill .flecha{display:none}}   /* celulares de 320: logo, menú y Escríbeme caben sin salirse */
 /* celular en horizontal: el titular cabe en la altura y no tapa el encabezado */
@@ -666,8 +667,8 @@ body::after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;opa
     <div class="carrusel" role="region" aria-roledescription="carrusel" aria-label="Proyectos">
     <div class="pistaP" id="lista-proy" tabindex="0" aria-live="polite">
     <article class="proy">
-      <a class="marco" href="https://chavez-originals.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="Ver demo de Chavez Originals"><img loading="lazy" src="proyectos/chavez-originals.webp" alt="Captura de Chavez Originals"></a>
-      <div><span class="n mono">01 · tienda</span><h3>Chavez Originals</h3><p>Tienda de calzado con vitrina interactiva, catálogo administrable y pedidos por WhatsApp.</p>
+      <a class="marco" href="https://chavez-originals.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="Ver demo de Clavez Originals"><img loading="lazy" src="proyectos/chavez-originals.webp" alt="Captura de Clavez Originals"></a>
+      <div><span class="n mono">01 · tienda</span><h3>Clavez Originals</h3><p>Tienda de calzado con vitrina interactiva, catálogo administrable y pedidos por WhatsApp.</p>
         <div class="tags"><span>React</span><span>Supabase</span><span>Tailwind CSS</span></div>
         <div class="enl"><a href="https://chavez-originals.pages.dev" target="_blank" rel="noopener noreferrer">Ver demo ↗</a></div></div>
     </article>
@@ -1092,7 +1093,7 @@ const carrusel = (function(){
     const url = /^https?:/.test(r.homepage) ? r.homepage : 'https://' + r.homepage;
     const codeUrl = /^https?:/.test(r.html_url) ? r.html_url : `https://github.com/${USER}/${r.name}`;
     const d = (r.description || '').trim(), m = d.match(/^(.+?)\s*(?:\(.*?\))?\s*(?:—|:|\s-\s)\s*(.+)$/);
-    const cab = m ? m[1].trim() : '', usarCab = m && cab.split(/\s+/).length <= 4 && norm(cab.split(/\s+/)[0]) === norm(r.name.split(/[-_]/)[0]);
+    const cab = m ? m[1].trim() : '', usarCab = m && cab.split(/\s+/).length <= 4 && r.name.split(/[-_]/).some(p => cab.split(/\s+/).some(w => norm(w) === norm(p)));   // basta una palabra en común: la tienda es Clavez y su repo, chavez
     const titulo = usarCab ? cab : r.name.split(/[-_]/).map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
     const t0 = usarCab ? m[2].trim() : d, texto = t0.charAt(0).toUpperCase() + t0.slice(1);
     let tags = (r.topics || []).filter(t => !META.has(t) && BONITO[t]).map(t => BONITO[t]); if (!tags.length && r.language) tags = [r.language];
